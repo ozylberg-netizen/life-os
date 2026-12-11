@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life OS — מערכת הפעלה אישית</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #162033;
+      --surface-2: #1f2d47;
+      --border: #2b3b57;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #a78bfa;
+      --success: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, #0b1120 45%, #090d16 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 64px;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 { margin: 0; font-size: 1.55rem; display: flex; align-items: center; gap: 10px; }
+    .subtitle { color: var(--muted); font-size: 0.86rem; margin-top: 3px; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 115px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.93rem;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .tab-btn.active { background: var(--primary); color: #082f49; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-2 .card { margin-bottom: 0; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .field { flex: 1; min-width: 130px; margin-bottom: 11px; }
+
+    label { display: block; font-size: 0.83rem; color: var(--muted); margin-bottom: 5px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.93rem;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .btn {
+      background: var(--primary);
+      color: #082f49;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #1e1b4b; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #2c3e5e; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+    .btn-danger-ghost:hover { background: rgba(248, 113, 113, 0.12); }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .kpi:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .kpi-label { color: var(--muted); font-size: 0.84rem; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; color: var(--primary); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .b-blue { background: rgba(56, 189, 248, 0.15); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .b-purple { background: rgba(167, 139, 250, 0.15); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
+    .b-green { background: rgba(52, 211, 153, 0.15); color: var(--success); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .b-red { background: rgba(248, 113, 113, 0.15); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.4); }
+    .b-warn { background: rgba(251, 191, 36, 0.15); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.4); }
+
+    /* Sub-steps inside Task Breaker */
+    .substeps { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .substep-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .substep-row input[type="checkbox"] { width: auto; accent-color: var(--success); cursor: pointer; }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+
+    .progress-track { background: var(--surface-2); height: 7px; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.25s; }
+
+    .insight-item {
+      background: var(--bg);
+      border-right: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+    .insight-item.warn { border-right-color: var(--warning); }
+    .insight-item.danger { border-right-color: var(--danger); }
+
+    .auth-box { max-width: 430px; margin: 54px auto; }
+    .hidden { display: none !important; }
+    .empty { color: var(--muted); text-align: center; padding: 18px; font-size: 0.92rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Auth Screen -->
+    <div id="authScreen" class="auth-box card hidden">
+      <h2 style="justify-content:center; font-size:1.4rem;">🧠 Life OS — כניסה מאובטחת</h2>
+      <p class="subtitle" style="text-align:center; margin-bottom:18px;">
+        הוצאות משותפות לבית · משימות ומניות פרטיות רק לחשבון שלך (Supabase RLS)
+      </p>
+      <div class="field">
+        <label for="authEmail">אימייל</label>
+        <input type="email" id="authEmail" placeholder="name@example.com" />
+      </div>
+      <div class="field">
+        <label for="authPassword">סיסמה</label>
+        <input type="password" id="authPassword" placeholder="••••••••" />
+      </div>
+      <button class="btn" id="loginBtn" style="width:100%; justify-content:center;">התחבר ל-Life OS</button>
+      <p id="authMsg" style="color:var(--warning); font-size:0.86rem; text-align:center; margin-top:12px;"></p>
+    </div>
+
+    <!-- Main App -->
+    <div id="appScreen" class="hidden">
+      <header>
+        <div>
+          <h1>🧠 Life OS — מערכת הפעלה אישית</h1>
+          <div class="subtitle" id="userSubtitle">מחובר בענן (Supabase RLS)</div>
+        </div>
+        <div class="row" style="align-items:center;">
+          <span class="badge b-green" id="liveBadge" style="padding:5px 10px;">🟢 סנכרון חי</span>
+          <button class="btn btn-secondary btn-sm" id="refreshAllBtn">🔄 רענן נתונים</button>
+          <button class="btn btn-danger-ghost" id="logoutBtn">התנתק</button>
+        </div>
+      </header>
+
+      <!-- Tabs -->
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="home">🏠 מרכז פיקוד</button>
+        <button class="tab-btn" data-tab="expenses">💰 הוצאות (משותף)</button>
+        <button class="tab-btn" data-tab="tasks">✅ שובר משימות (פרטי)</button>
+        <button class="tab-btn" data-tab="stocks">📈 מניות ותזה (פרטי)</button>
+      </nav>
+
+      <!-- TAB 1: HOME -->
+      <section id="tab-home" class="tab-panel">
+        <div class="grid-3">
+          <div class="kpi" onclick="switchTab('expenses')">
+            <div class="kpi-label">💰 הוצאות משותפות החודש</div>
+            <div class="kpi-value" id="homeSpend">₪0</div>
+            <div class="kpi-sub" id="homeSpendSub">לחץ לפתיחת הוצאות ומסקנות</div>
+          </div>
+          <div class="kpi" onclick="switchTab('tasks')">
+            <div class="kpi-label">✅ משימות פתוחות (פרטי)</div>
+            <div class="kpi-value" id="homeTasks" style="color:var(--success);">0</div>
+            <div class="kpi-sub" id="homeTasksSub">לחץ לפתיחת שובר משימות</div>
+          </div>
+          <div class="kpi" onclick="switchTab('stocks')">
+            <div class="kpi-label">📈 מניות במעקב (פרטי)</div>
+            <div class="kpi-value" id="homeStocks" style="color:var(--accent);">0</div>
+            <div class="kpi-sub" id="homeStocksSub">לחץ לפתיחת תזות ומחירי יעד</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>⚡ צעד #1 הבא שלך (מתוך שובר המשימות)</h2>
+            <div id="homeNextTask" class="empty">אין משימות פתוחות — כל הכבוד!</div>
+          </div>
+          <div class="card">
+            <h2>🧠 תובנות מהירות החודש</h2>
+            <div id="homeInsights"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EXPENSES (SHARED) -->
+      <section id="tab-expenses" class="tab-panel hidden">
+        <div class="card">
+          <h2>
+            <span>➕ הוספת הוצאה משותפת (₪)</span>
+            <select id="expMonthFilter" style="width:auto; padding:6px 10px; font-size:0.85rem;"></select>
+          </h2>
+          <div class="row" style="align-items:flex-end;">
+            <div class="field"><label>תאריך</label><input type="date" id="expDate" /></div>
+            <div class="field">
+              <label>קטגוריה</label>
+              <select id="expCategory">
+                <option value="אוכל">🍔 אוכל</option>
+                <option value="סופר">🛒 סופר</option>
+                <option value="תחבורה">🚗 תחבורה</option>
+                <option value="מנויים">📺 מנויים</option>
+                <option value="בילויים">🎉 בילויים</option>
+                <option value="קניות">🛍️ קניות</option>
+                <option value="חשבונות">💡 חשבונות</option>
+                <option value="אחר">📦 אחר</option>
+              </select>
+            </div>
+            <div class="field"><label>בית עסק</label><input type="text" id="expVendor" placeholder="רמי לוי, קפה..." /></div>
+            <div class="field" style="max-width:130px;"><label>סכום (₪)</label><input type="number" id="expAmount" min="0" step="0.01" placeholder="0.00" /></div>
+            <div class="field" style="max-width:125px;">
+              <label>מי הוציא?</label>
+              <select id="expSpentBy">
+                <option value="משותף">👥 משותף</option>
+                <option value="אני">👤 אני</option>
+                <option value="אשתי">👤 אשתי</option>
+              </select>
+            </div>
+            <div style="margin-bottom:11px;"><button class="btn" id="addExpenseBtn">שמור</button></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>🍩 התפלגות לפי קטגוריות (החודש הנבחר)</h2>
+            <div style="position:relative; height:240px;"><canvas id="catChart"></canvas></div>
+          </div>
+          <div class="card">
+            <h2>📊 מגמת הוצאות — 6 חודשים אחרונים</h2>
+            <div style="position:relative; height:240px;"><canvas id="trendChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📒 הוצאות החודש (<span id="expMonthTotal">₪0</span>)</h2>
+          <div class="list" id="expenseList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TASKS (PRIVATE TASK BREAKER) -->
+      <section id="tab-tasks" class="tab-panel hidden">
+        <div class="card">
+          <h2>➕ פירוק משימה חדשה (פרטי — רק אתה רואה)</h2>
+          <div class="row">
+            <div class="field"><label>שם המשימה הגדולה</label><input type="text" id="taskTitle" placeholder="למשל: להכין דוח רבעוני / לחקור מניית VST..." /></div>
+            <div class="field"><label>⚡ צעד #1 של 2 דקות (לשבור דחיינות!)</label><input type="text" id="taskFirstStep" placeholder="לפתוח מסמך חדש ולכתוב 3 כותרות..." /></div>
+          </div>
+          <div class="field">
+            <label>שלבי ביצוע של 15 דקות (כל שלב בשורה נפרדת)</label>
+            <textarea id="taskSteps" rows="3" placeholder="שלב 1: לאסוף נתונים&#10;שלב 2: לסכם 3 נקודות מרכזיות&#10;שלב 3: בדיקה סופית"></textarea>
+          </div>
+          <button class="btn" id="addTaskBtn">+ הוסף משימה מפורקת</button>
+        </div>
+
+        <div class="card">
+          <h2>📋 המשימות שלי</h2>
+          <div class="list" id="taskList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: STOCKS (PRIVATE WATCHLIST & THESIS) -->
+      <section id="tab-stocks" class="tab-panel hidden">
+        <div class="card">
+          <h2>
+            <span>➕ הוספת מניה ותזת השקעה (פרטי — רק אתה רואה)</span>
+            <button class="btn btn-secondary btn-sm" id="seedStocksBtn">📥 טען את 8 המניות שלי</button>
+          </h2>
+          <div class="row">
+            <div class="field" style="max-width:120px;"><label>סימול (Ticker)</label><input type="text" id="stockTicker" placeholder="NVDA" style="text-transform:uppercase;" /></div>
+            <div class="field" style="max-width:150px;"><label>יעד קנייה (מתחת ל-$)</label><input type="number" id="stockBelow" step="0.01" placeholder="140" /></div>
+            <div class="field" style="max-width:150px;"><label>יעד מכירה (מעל $)</label><input type="number" id="stockAbove" step="0.01" placeholder="200" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>💡 תזת השקעה (למה אני עוקב/קונה?)</label><input type="text" id="stockThesis" placeholder="ביקוש ל-AI / צמיחת הכנסות..." /></div>
+            <div class="field"><label>⚠️ מה ישבור את התזה (סיכון מרכזי)?</label><input type="text" id="stockRisk" placeholder="ירידה במרווחים / תחרות..." /></div>
+          </div>
+          <button class="btn btn-accent" id="addStockBtn">+ שמור מניה במעקב</button>
+        </div>
+
+        <div class="card">
+          <h2>📊 רשימת המעקב והתזות שלי</h2>
+          <div class="list" id="stockList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">נשמר! ✅</div>
+
+  <script>
+    const SUPABASE_URL = "https://wglpsjdqpssrghpgdbue.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_TpiKke3WZ6vgmZ48SEB0Og_eB7fIUZc";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let expenses = [];
+    let tasks = [];
+    let stocks = [];
+
+    function fmtILS(n) {
+      return `₪${Number(n || 0).toLocaleString("he-IL", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    window.switchTab = function(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== `tab-${name}`));
+      if (name === "expenses") setTimeout(renderCharts, 30);
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+
+    async function loadAll() {
+      const [expRes, taskRes, stockRes] = await Promise.all([
+        sb.from("expenses").select("*").order("date", { ascending: false }),
+        sb.from("tasks").select("*").order("created_at", { ascending: false }),
+        sb.from("watchlist").select("*").order("ticker", { ascending: true })
+      ]);
+
+      if (!expRes.error) expenses = expRes.data || [];
+      if (!taskRes.error) tasks = taskRes.data || [];
+      if (!stockRes.error) stocks = stockRes.data || [];
+
+      if (taskRes.error || stockRes.error) {
+        showToast("⚠️ הרץ קודם את ה-SQL של שלב 1 ב-Supabase (טבלאות tasks ו-watchlist)");
+      }
+
+      populateMonths();
+      renderAll();
+    }
+
+    function populateMonths() {
+      const sel = document.getElementById("expMonthFilter");
+      const prev = sel.value;
+      const nowYM = new Date().toISOString().slice(0, 7);
+      const months = new Set([nowYM]);
+      expenses.forEach(e => { if (e.date) months.add(e.date.slice(0, 7)); });
+      const sorted = Array.from(months).sort().reverse();
+      sel.innerHTML = sorted.map(m => `<option value="${m}">${m}</option>`).join("") + `<option value="ALL">הכול</option>`;
+      sel.value = (prev && (prev === "ALL" || sorted.includes(prev))) ? prev : nowYM;
+    }
+
+    function renderAll() {
+      renderHome();
+      renderExpenses();
+      renderCharts();
+      renderTasks();
+      renderStocks();
+    }
+
+    function renderHome() {
+      const nowYM = new Date().toISOString().slice(0, 7);
+      const monthExp = expenses.filter(e => (e.date || "").startsWith(nowYM));
+      const monthSum = monthExp.reduce((s, e) => s + Number(e.amount), 0);
+      const openTasks = tasks.filter(t => !t.is_done);
+
+      document.getElementById("homeSpend").textContent = fmtILS(monthSum);
+      document.getElementById("homeSpendSub").textContent = `${monthExp.length} עסקאות ב-${nowYM}`;
+      document.getElementById("homeTasks").textContent = openTasks.length;
+      document.getElementById("homeStocks").textContent = stocks.length;
+
+      const nextEl = document.getElementById("homeNextTask");
+      if (!openTasks.length) {
+        nextEl.innerHTML = `<div class="empty">אין משימות פתוחות — אפשר להוסיף משימה בלשונית "שובר משימות"!</div>`;
+      } else {
+        const t = openTasks[0];
+        nextEl.innerHTML = `
+          <div class="item">
+            <div>
+              <div style="font-weight:700;">${escapeHtml(t.title)}</div>
+              <div style="color:var(--warning); font-size:0.9rem; margin-top:6px;">⚡ צעד 2 דקות: ${escapeHtml(t.first_step || "התחל בשלב הראשון")}</div>
+            </div>
+            <button class="btn btn-sm" onclick="switchTab('tasks')">פתח משימה</button>
+          </div>
+        `;
+      }
+
+      const insightsEl = document.getElementById("homeInsights");
+      const byCat = {};
+      monthExp.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
+      const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+      const withTargets = stocks.filter(s => s.target_below || s.target_above).length;
+
+      const items = [];
+      if (topCat) {
+        items.push(`<div class="insight-item">💰 הקטגוריה המובילה החודש: <strong>${escapeHtml(topCat[0])}</strong> (${fmtILS(topCat[1])}).</div>`);
+      } else {
+        items.push(`<div class="insight-item">💰 עוד לא הוזנו הוצאות בחודש ${nowYM}.</div>`);
+      }
+      items.push(`<div class="insight-item">📈 יש לך <strong>${stocks.length}</strong> מניות במעקב (${withTargets} עם מחיר יעד מוגדר).</div>`);
+      insightsEl.innerHTML = items.join("");
+    }
+
+    function renderExpenses() {
+      const ym = document.getElementById("expMonthFilter").value;
+      const list = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
+      const total = list.reduce((s, e) => s + Number(e.amount), 0);
+      document.getElementById("expMonthTotal").textContent = fmtILS(total);
+
+      const el = document.getElementById("expenseList");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty">אין הוצאות בחודש שנבחר.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(e => `
+        <div class="item">
+          <div>
+            <div style="font-weight:700;">
+              ${escapeHtml(e.vendor)}
+              <span class="badge b-blue">${escapeHtml(e.category)}</span>
+              <span class="badge b-purple">👤 ${escapeHtml(e.spent_by || "משותף")}</span>
+            </div>
+            <div style="color:var(--muted); font-size:0.83rem; margin-top:4px;">📅 ${escapeHtml(e.date)}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <strong style="color:var(--warning); font-size:1.05rem;">${fmtILS(e.amount)}</strong>
+            <button class="btn btn-danger-ghost" onclick="deleteExpense('${e.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTasks() {
+      const el = document.getElementById("taskList");
+      if (!tasks.length) {
+        el.innerHTML = `<div class="empty">אין עדיין משימות. הוסף משימה למעלה ופרוק אותה לצעדים קטנים!</div>`;
+        return;
+      }
+      el.innerHTML = tasks.map(t => {
+        const steps = Array.isArray(t.substeps) ? t.substeps : [];
+        const doneCount = steps.filter(s => s.done).length;
+        const pct = steps.length ? Math.round((doneCount / steps.length) * 100) : (t.is_done ? 100 : 0);
+
+        const stepsHtml = steps.map((s, idx) => `
+          <label class="substep-row">
+            <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleSubstep('${t.id}', ${idx})" />
+            <span class="${s.done ? "done-text" : ""}">${escapeHtml(s.text)}</span>
+          </label>
+        `).join("");
+
+        return `
+          <div class="item" style="border-color:${t.is_done ? "rgba(52,211,153,0.45)" : "var(--border)"};">
+            <div style="flex:1; min-width:240px;">
+              <div style="font-weight:700; font-size:1rem;" class="${t.is_done ? "done-text" : ""}">
+                ${escapeHtml(t.title)}
+                ${t.is_done ? '<span class="badge b-green">✅ הושלם</span>' : `<span class="badge b-blue">${pct}%</span>`}
+              </div>
+              ${t.first_step ? `<div style="color:var(--warning); font-size:0.86rem; margin-top:4px;">⚡ צעד 2 דקות: ${escapeHtml(t.first_step)}</div>` : ""}
+              ${steps.length ? `<div class="substeps">${stepsHtml}</div>` : ""}
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="toggleTaskDone('${t.id}', ${!t.is_done})">${t.is_done ? "פתח מחדש" : "✅ סיימתי"}</button>
+              <button class="btn btn-danger-ghost" onclick="deleteTask('${t.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStocks() {
+      const el = document.getElementById("stockList");
+      if (!stocks.length) {
+        el.innerHTML = `<div class="empty">אין עדיין מניות במעקב — לחץ על "📥 טען את 8 המניות שלי" למעלה!</div>`;
+        return;
+      }
+      el.innerHTML = stocks.map(s => `
+        <div class="item">
+          <div style="flex:1; min-width:240px;">
+            <div style="font-weight:800; font-size:1.05rem;">
+              ${escapeHtml(s.ticker)}
+              ${s.target_below ? `<span class="badge b-green">קנייה &lt; $${Number(s.target_below).toFixed(0)}</span>` : ""}
+              ${s.target_above ? `<span class="badge b-warn">יעד &gt; $${Number(s.target_above).toFixed(0)}</span>` : ""}
+            </div>
+            ${s.thesis ? `<div style="font-size:0.88rem; margin-top:6px;">💡 <strong>תזה:</strong> ${escapeHtml(s.thesis)}</div>` : ""}
+            ${s.risk ? `<div style="font-size:0.85rem; color:var(--muted); margin-top:3px;">⚠️ <strong>סיכון:</strong> ${escapeHtml(s.risk)}</div>` : ""}
+          </div>
+          <button class="btn btn-danger-ghost" onclick="deleteStock('${s.id}')">🗑️</button>
+        </div>
+      `).join("");
+    }
+
+    // Actions
+    document.getElementById("addExpenseBtn").addEventListener("click", async () => {
+      const date = document.getElementById("expDate").value || new Date().toISOString().slice(0, 10);
+      const category = document.getElementById("expCategory").value;
+      const vendor = document.getElementById("expVendor").value.trim();
+      const amount = parseFloat(document.getElementById("expAmount").value);
+      const spent_by = document.getElementById("expSpentBy").value;
+      if (!vendor || !amount || amount <= 0) return showToast("נא למלא בית עסק וסכום חיובי");
+      const { error } = await sb.from("expenses").insert([{ user_id: currentUser.id, date, category, vendor, amount, spent_by }]);
+      if (error) return showToast("שגיאה: " + error.message);
+      document.getElementById("expVendor").value = "";
+      document.getElementById("expAmount").value = "";
+      showToast("ההוצאה נשמרה! ✅");
+      loadAll();
+    });
+
+    window.deleteExpense = async function(id) {
+      if (!confirm("למחוק את ההוצאה?")) return;
+      await sb.from("expenses").delete().eq("id", id);
+      loadAll();
+    };
+
+    document.getElementById("addTaskBtn").addEventListener("click", async () => {
+      const title = document.getElementById("taskTitle").value.trim();
+      const first_step = document.getElementById("taskFirstStep").value.trim();
+      const rawSteps = document.getElementById("taskSteps").value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (!title) return showToast("נא להזין שם משימה");
+      const substeps = rawSteps.map(text => ({ text, done: false }));
+      const { error } = await sb.from("tasks").insert([{ user_id: currentUser.id, title, first_step, substeps, is_done: false }]);
+      if (error) return showToast("שגיאה: " + error.message);
+      document.getElementById("taskTitle").value = "";
+      document.getElementById("taskFirstStep").value = "";
+      document.getElementById("taskSteps").value = "";
+      showToast("המשימה נשמרה! ✅");
+      loadAll();
+    });
+
+    window.toggleSubstep = async function(taskId, idx) {
+      const t = tasks.find(x => x.id === taskId);
+      if (!t || !Array.isArray(t.substeps)) return;
+      const updated = t.substeps.map((s, i) => i === idx ? { ...s, done: !s.done } : s);
+      const allDone = updated.length > 0 && updated.every(s => s.done);
+      await sb.from("tasks").update({ substeps: updated, is_done: allDone }).eq("id", taskId);
+      loadAll();
+    };
+
+    window.toggleTaskDone = async function(taskId, nextState) {
+      await sb.from("tasks").update({ is_done: nextState }).eq("id", taskId);
+      loadAll();
+    };
+
+    window.deleteTask = async function(id) {
+      if (!confirm("למחוק את המשימה?")) return;
+      await sb.from("tasks").delete().eq("id", id);
+      loadAll();
+    };
+
+    document.getElementById("addStockBtn").addEventListener("click", async () => {
+      const ticker = document.getElementById("stockTicker").value.trim().toUpperCase();
+      const target_below = parseFloat(document.getElementById("stockBelow").value) || null;
+      const target_above = parseFloat(document.getElementById("stockAbove").value) || null;
+      const thesis = document.getElementById("stockThesis").value.trim();
+      const risk = document.getElementById("stockRisk").value.trim();
+      if (!ticker) return showToast("נא להזין סימול מניה");
+      const { error } = await sb.from("watchlist").insert([{ user_id: currentUser.id, ticker, target_below, target_above, thesis, risk }]);
+      if (error) return showToast("שגיאה: " + error.message);
+      document.getElementById("stockTicker").value = "";
+      document.getElementById("stockBelow").value = "";
+      document.getElementById("stockAbove").value = "";
+      document.getElementById("stockThesis").value = "";
+      document.getElementById("stockRisk").value = "";
+      showToast(`${ticker} נוספה למעקב! 📈`);
+      loadAll();
+    });
+
+    document.getElementById("seedStocksBtn").addEventListener("click", async () => {
+      const existing = new Set(stocks.map(s => s.ticker));
+      const defaults = [
+        { ticker: "NVDA", target_below: 140, target_above: null, thesis: "מובילת תשתיות AI", risk: "האטה בהשקעות ענן" },
+        { ticker: "MU", target_below: null, target_above: 800, thesis: "צמיחה בזיכרון HBM לשרתי AI", risk: "מחזוריות מחירי זיכרון" },
+        { ticker: "GOOG", target_below: null, target_above: null, thesis: "ענן + חיפוש + Gemini", risk: "רגולציה ותחרות בחיפוש" },
+        { ticker: "QQQ", target_below: null, target_above: null, thesis: "חשיפה רחבה למדד נאסד״ק 100", risk: "ריבית גבוהה לאורך זמן" },
+        { ticker: "VST", target_below: null, target_above: null, thesis: "חשמל ואנרגיה לחוות שרתים", risk: "רגולציית חשמל" },
+        { ticker: "FTAI", target_below: null, target_above: null, thesis: "תחזוקת מנועים ותעופה", risk: "האטה בביקוש תעופה" },
+        { ticker: "TTMI", target_below: null, target_above: null, thesis: "מעגלים מודפסים לתעשייה ו-AI", risk: "לחץ מרווחים" },
+        { ticker: "AAOI", target_below: null, target_above: null, thesis: "אופטיקה מהירה למרכזי נתונים", risk: "תלות בלקוחות גדולים" }
+      ].filter(d => !existing.has(d.ticker));
+
+      if (!defaults.length) return showToast("כל 8 המניות כבר ברשימה!");
+      const payload = defaults.map(d => ({ ...d, user_id: currentUser.id }));
+      const { error } = await sb.from("watchlist").insert(payload);
+      if (error) return showToast("שגיאה: " + error.message);
+      showToast(`נטענו ${defaults.length} מניות! 🚀`);
+      loadAll();
+    });
+
+    window.deleteStock = async function(id) {
+      if (!confirm("להסיר את המניה מהמעקב?")) return;
+      await sb.from("watchlist").delete().eq("id", id);
+      loadAll();
+    };
+
+      document.getElementById("expMonthFilter").addEventListener("change", () => {
+        renderExpenses();
+        renderCharts();
+      });
+    document.getElementById("refreshAllBtn").addEventListener("click", () => { loadAll(); showToast("רוענן ✅"); });
+
+    let catChartInst = null;
+    let trendChartInst = null;
+    let realtimeChannel = null;
+
+    function renderCharts() {
+      if (typeof Chart === "undefined") return;
+      const ym = document.getElementById("expMonthFilter").value;
+      const list = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
+
+      // 1. Category Donut
+      const byCat = {};
+      list.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
+      const catLabels = Object.keys(byCat);
+      const catData = Object.values(byCat);
+      const palette = ["#38bdf8", "#a78bfa", "#34d399", "#fbbf24", "#f87171", "#f472b6", "#2dd4bf", "#fb923c"];
+
+      if (catChartInst) catChartInst.destroy();
+      const catCtx = document.getElementById("catChart");
+      if (catCtx) {
+        catChartInst = new Chart(catCtx, {
+          type: "doughnut",
+          data: {
+            labels: catLabels.length ? catLabels : ["אין נתונים"],
+            datasets: [{ data: catData.length ? catData : [1], backgroundColor: catData.length ? palette : ["#334155"], borderWidth: 0 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "right", labels: { color: "#e2e8f0", font: { size: 12 } } }
+            }
+          }
+        });
+      }
+
+      // 2. Last 6 Months Bar Trend
+      const now = new Date();
+      const months6 = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months6.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+      }
+      const monthlySums = months6.map(m =>
+        expenses.filter(e => (e.date || "").startsWith(m)).reduce((s, e) => s + Number(e.amount), 0)
+      );
+
+      if (trendChartInst) trendChartInst.destroy();
+      const trendCtx = document.getElementById("trendChart");
+      if (trendCtx) {
+        trendChartInst = new Chart(trendCtx, {
+          type: "bar",
+          data: {
+            labels: months6,
+            datasets: [{ label: "סה״כ (₪)", data: monthlySums, backgroundColor: "#38bdf8", borderRadius: 8 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+              y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } }
+            }
+          }
+        });
+      }
+    }
+
+    function startRealtimeSync() {
+      if (realtimeChannel) return;
+      const badge = document.getElementById("liveBadge");
+      realtimeChannel = sb.channel("life-os-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "expenses" }, () => { loadAll(); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => { loadAll(); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "watchlist" }, () => { loadAll(); })
+        .subscribe((status) => {
+          if (badge) {
+            badge.textContent = status === "SUBSCRIBED" ? "🟢 סנכרון חי פעיל" : "🟡 מתחבר...";
+          }
+        });
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const msg = document.getElementById("authMsg");
+      msg.textContent = "מתחבר...";
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) msg.textContent = "שגיאה: " + error.message;
+      else msg.textContent = "";
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+      await sb.auth.signOut();
+    });
+
+    document.getElementById("expDate").value = new Date().toISOString().slice(0, 10);
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      if (currentUser) {
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+        document.getElementById("userSubtitle").textContent = `מחובר כ-${currentUser.email} · הוצאות משותפות · משימות ומניות פרטיות`;
+        loadAll();
+        startRealtimeSync();
+      } else {
+        document.getElementById("appScreen").classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
