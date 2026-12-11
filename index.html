@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Life OS — מערכת הפעלה אישית</title>
+  <title>Life OS — מערכת הפעלה אישית + AI</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <style>
@@ -17,6 +17,7 @@
       --primary: #38bdf8;
       --primary-hover: #0ea5e9;
       --accent: #a78bfa;
+      --accent-hover: #8b5cf6;
       --success: #34d399;
       --danger: #f87171;
       --warning: #fbbf24;
@@ -34,7 +35,7 @@
       padding: 18px 14px 64px;
     }
 
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1100px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -48,9 +49,8 @@
     }
 
     h1 { margin: 0; font-size: 1.55rem; display: flex; align-items: center; gap: 10px; }
-    .subtitle { color: var(--muted); font-size: 0.86rem; margin-top: 3px; }
+    .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
 
-    /* Navigation Tabs */
     .nav-tabs {
       display: flex;
       gap: 8px;
@@ -79,7 +79,6 @@
       justify-content: center;
       gap: 6px;
     }
-
     .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
     .tab-btn.active { background: var(--primary); color: #082f49; }
 
@@ -140,7 +139,10 @@
       gap: 6px;
     }
     .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-accent { background: var(--accent); color: #1e1b4b; }
+    .btn-accent:hover { background: var(--accent-hover); color: #fff; }
+    .btn-success { background: #10b981; color: #022c22; }
     .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-secondary:hover { background: #2c3e5e; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
@@ -148,7 +150,7 @@
       background: transparent;
       color: var(--danger);
       border: 1px solid rgba(248, 113, 113, 0.35);
-      padding: 6px 10px;
+      padding: 5px 9px;
       font-size: 0.82rem;
     }
     .btn-danger-ghost:hover { background: rgba(248, 113, 113, 0.12); }
@@ -193,20 +195,22 @@
     .b-red { background: rgba(248, 113, 113, 0.15); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.4); }
     .b-warn { background: rgba(251, 191, 36, 0.15); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.4); }
 
-    /* Sub-steps inside Task Breaker */
+    /* Sub-steps */
     .substeps { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .substep-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
+    .substep-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
     .substep-row input[type="checkbox"] { width: auto; accent-color: var(--success); cursor: pointer; }
     .done-text { text-decoration: line-through; color: var(--muted); }
 
-    .progress-track { background: var(--surface-2); height: 7px; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-track { background: var(--surface-2); height: 8px; border-radius: 999px; overflow: hidden; margin-top: 6px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.25s; }
+    .progress-fill.warn { background: var(--warning); }
+    .progress-fill.over { background: var(--danger); }
+
+    /* Budget Grid */
+    .budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .budget-card { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; }
+    .budget-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-bottom: 6px; gap: 6px; }
+    .budget-input { width: 85px !important; padding: 4px 7px !important; font-size: 0.84rem !important; text-align: left; }
 
     .insight-item {
       background: var(--bg);
@@ -218,6 +222,40 @@
     }
     .insight-item.warn { border-right-color: var(--warning); }
     .insight-item.danger { border-right-color: var(--danger); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 900;
+    }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .editing-banner {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+    }
 
     .auth-box { max-width: 430px; margin: 54px auto; }
     .hidden { display: none !important; }
@@ -271,7 +309,8 @@
         </div>
         <div class="row" style="align-items:center;">
           <span class="badge b-green" id="liveBadge" style="padding:5px 10px;">🟢 סנכרון חי</span>
-          <button class="btn btn-secondary btn-sm" id="refreshAllBtn">🔄 רענן נתונים</button>
+          <button class="btn btn-secondary btn-sm" id="aiSettingsBtn">🤖 מפתח Gemini AI</button>
+          <button class="btn btn-secondary btn-sm" id="refreshAllBtn">🔄 רענן</button>
           <button class="btn btn-danger-ghost" id="logoutBtn">התנתק</button>
         </div>
       </header>
@@ -290,7 +329,7 @@
           <div class="kpi" onclick="switchTab('expenses')">
             <div class="kpi-label">💰 הוצאות משותפות החודש</div>
             <div class="kpi-value" id="homeSpend">₪0</div>
-            <div class="kpi-sub" id="homeSpendSub">לחץ לפתיחת הוצאות ומסקנות</div>
+            <div class="kpi-sub" id="homeSpendSub">לחץ לפתיחת הוצאות ותקציבים</div>
           </div>
           <div class="kpi" onclick="switchTab('tasks')">
             <div class="kpi-label">✅ משימות פתוחות (פרטי)</div>
@@ -300,7 +339,7 @@
           <div class="kpi" onclick="switchTab('stocks')">
             <div class="kpi-label">📈 מניות במעקב (פרטי)</div>
             <div class="kpi-value" id="homeStocks" style="color:var(--accent);">0</div>
-            <div class="kpi-sub" id="homeStocksSub">לחץ לפתיחת תזות ומחירי יעד</div>
+            <div class="kpi-sub" id="homeStocksSub">מחירי יעד מסונכרנים לענן</div>
           </div>
         </div>
 
@@ -310,7 +349,7 @@
             <div id="homeNextTask" class="empty">אין משימות פתוחות — כל הכבוד!</div>
           </div>
           <div class="card">
-            <h2>🧠 תובנות מהירות החודש</h2>
+            <h2>🧠 תובנות והתראות תקציב החודש</h2>
             <div id="homeInsights"></div>
           </div>
         </div>
@@ -320,9 +359,13 @@
       <section id="tab-expenses" class="tab-panel hidden">
         <div class="card">
           <h2>
-            <span>➕ הוספת הוצאה משותפת (₪)</span>
+            <span id="expFormTitle">➕ הוספת הוצאה משותפת (₪)</span>
             <select id="expMonthFilter" style="width:auto; padding:6px 10px; font-size:0.85rem;"></select>
           </h2>
+          <div id="expEditBanner" class="editing-banner hidden">
+            <span>✏️ מצב עריכה — מעדכן הוצאה קיימת</span>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="cancelEditExpense()">ביטול עריכה</button>
+          </div>
           <div class="row" style="align-items:flex-end;">
             <div class="field"><label>תאריך</label><input type="date" id="expDate" /></div>
             <div class="field">
@@ -352,6 +395,16 @@
           </div>
         </div>
 
+        <!-- Monthly Category Budgets -->
+        <div class="card">
+          <h2>
+            <span>🎯 תקציב חודשי לפי קטגוריה (לחץ לשנות תקרה ב-₪)</span>
+            <button class="btn btn-secondary btn-sm" id="toggleBudgetBtn">הסתר / הצג תקציבים</button>
+          </h2>
+          <div id="budgetGrid" class="budget-grid"></div>
+        </div>
+
+        <!-- Charts -->
         <div class="grid-2">
           <div class="card">
             <h2>🍩 התפלגות לפי קטגוריות (החודש הנבחר)</h2>
@@ -363,57 +416,99 @@
           </div>
         </div>
 
+        <!-- Expense History + Search -->
         <div class="card">
-          <h2>📒 הוצאות החודש (<span id="expMonthTotal">₪0</span>)</h2>
+          <h2>
+            <span>📒 הוצאות החודש (<span id="expMonthTotal">₪0</span>)</span>
+            <input type="text" id="expSearch" placeholder="🔍 חפש בית עסק או קטגוריה..." style="max-width:250px; padding:6px 11px; font-size:0.86rem;" />
+          </h2>
           <div class="list" id="expenseList"></div>
         </div>
       </section>
 
-      <!-- TAB 3: TASKS (PRIVATE TASK BREAKER) -->
+      <!-- TAB 3: TASKS (PRIVATE TASK BREAKER + AI) -->
       <section id="tab-tasks" class="tab-panel hidden">
         <div class="card">
-          <h2>➕ פירוק משימה חדשה (פרטי — רק אתה רואה)</h2>
+          <h2>
+            <span id="taskFormTitle">➕ פירוק משימה חדשה (פרטי — רק אתה רואה)</span>
+            <button class="btn btn-accent btn-sm" id="aiBreakTaskBtn" type="button">🧠 פרק משימה עם Gemini AI</button>
+          </h2>
+          <div id="taskEditBanner" class="editing-banner hidden">
+            <span>✏️ מצב עריכה — מעדכן משימה קיימת</span>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="cancelEditTask()">ביטול עריכה</button>
+          </div>
           <div class="row">
-            <div class="field"><label>שם המשימה הגדולה</label><input type="text" id="taskTitle" placeholder="למשל: להכין דוח רבעוני / לחקור מניית VST..." /></div>
-            <div class="field"><label>⚡ צעד #1 של 2 דקות (לשבור דחיינות!)</label><input type="text" id="taskFirstStep" placeholder="לפתוח מסמך חדש ולכתוב 3 כותרות..." /></div>
+            <div class="field"><label>שם המשימה הגדולה</label><input type="text" id="taskTitle" placeholder="למשל: להכין ניתוח מניית VST / לארגן טיול..." /></div>
+            <div class="field"><label>⚡ צעד #1 של 2 דקות (לשבור דחיינות!)</label><input type="text" id="taskFirstStep" placeholder="מלא ידנית או לחץ 'פרק משימה עם AI'..." /></div>
           </div>
           <div class="field">
             <label>שלבי ביצוע של 15 דקות (כל שלב בשורה נפרדת)</label>
-            <textarea id="taskSteps" rows="3" placeholder="שלב 1: לאסוף נתונים&#10;שלב 2: לסכם 3 נקודות מרכזיות&#10;שלב 3: בדיקה סופית"></textarea>
+            <textarea id="taskSteps" rows="4" placeholder="שלב 1: ...&#10;שלב 2: ...&#10;שלב 3: ..."></textarea>
           </div>
-          <button class="btn" id="addTaskBtn">+ הוסף משימה מפורקת</button>
+          <button class="btn" id="addTaskBtn">+ שמור משימה מפורקת</button>
         </div>
 
         <div class="card">
-          <h2>📋 המשימות שלי</h2>
+          <h2>
+            <span>📋 המשימות שלי</span>
+            <input type="text" id="taskSearch" placeholder="🔍 חפש משימה..." style="max-width:230px; padding:6px 11px; font-size:0.86rem;" />
+          </h2>
           <div class="list" id="taskList"></div>
         </div>
       </section>
 
-      <!-- TAB 4: STOCKS (PRIVATE WATCHLIST & THESIS) -->
+      <!-- TAB 4: STOCKS (PRIVATE WATCHLIST + AI THESIS + SYNCED TO EMAIL BOT) -->
       <section id="tab-stocks" class="tab-panel hidden">
         <div class="card">
           <h2>
-            <span>➕ הוספת מניה ותזת השקעה (פרטי — רק אתה רואה)</span>
-            <button class="btn btn-secondary btn-sm" id="seedStocksBtn">📥 טען את 8 המניות שלי</button>
+            <span id="stockFormTitle">➕ מניה, מחירי יעד ותזה (פרטי — מסתנכרן עם בוט המייל!)</span>
+            <div class="row" style="gap:6px;">
+              <button class="btn btn-accent btn-sm" id="aiStockThesisBtn" type="button">🧠 בנה תזה וסיכון עם AI</button>
+              <button class="btn btn-secondary btn-sm" id="seedStocksBtn" type="button">📥 טען 8 מניות</button>
+            </div>
           </h2>
-          <div class="row">
-            <div class="field" style="max-width:120px;"><label>סימול (Ticker)</label><input type="text" id="stockTicker" placeholder="NVDA" style="text-transform:uppercase;" /></div>
-            <div class="field" style="max-width:150px;"><label>יעד קנייה (מתחת ל-$)</label><input type="number" id="stockBelow" step="0.01" placeholder="140" /></div>
-            <div class="field" style="max-width:150px;"><label>יעד מכירה (מעל $)</label><input type="number" id="stockAbove" step="0.01" placeholder="200" /></div>
+          <div id="stockEditBanner" class="editing-banner hidden">
+            <span>✏️ מצב עריכה — מעדכן מניה ומחירי יעד</span>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="cancelEditStock()">ביטול עריכה</button>
           </div>
           <div class="row">
-            <div class="field"><label>💡 תזת השקעה (למה אני עוקב/קונה?)</label><input type="text" id="stockThesis" placeholder="ביקוש ל-AI / צמיחת הכנסות..." /></div>
-            <div class="field"><label>⚠️ מה ישבור את התזה (סיכון מרכזי)?</label><input type="text" id="stockRisk" placeholder="ירידה במרווחים / תחרות..." /></div>
+            <div class="field" style="max-width:120px;"><label>סימול (Ticker)</label><input type="text" id="stockTicker" placeholder="NVDA" style="text-transform:uppercase;" /></div>
+            <div class="field" style="max-width:155px;"><label>יעד קנייה (מתחת ל-$)</label><input type="number" id="stockBelow" step="0.01" placeholder="140" /></div>
+            <div class="field" style="max-width:155px;"><label>יעד מכירה (מעל $)</label><input type="number" id="stockAbove" step="0.01" placeholder="200" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>💡 תזת השקעה (למה אני עוקב/קונה?)</label><input type="text" id="stockThesis" placeholder="מלא ידנית או לחץ 'בנה תזה עם AI'..." /></div>
+            <div class="field"><label>⚠️ מה ישבור את התזה (סיכון מרכזי)?</label><input type="text" id="stockRisk" placeholder="הסיכון המרכזי..." /></div>
           </div>
           <button class="btn btn-accent" id="addStockBtn">+ שמור מניה במעקב</button>
         </div>
 
         <div class="card">
-          <h2>📊 רשימת המעקב והתזות שלי</h2>
+          <h2>📊 רשימת המעקב והתזות שלי (לחץ ✏️ לעדכון מחיר יעד בקליק)</h2>
           <div class="list" id="stockList"></div>
         </div>
       </section>
+    </div>
+  </div>
+
+  <!-- Local Gemini API Key Modal (NEVER saved to GitHub or Supabase!) -->
+  <div id="aiModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="margin-top:0;">🤖 הגדרת מפתח Gemini AI (מקומי בדפדפן בלבד)</h2>
+      <p class="subtitle" style="line-height:1.55; margin-bottom:14px;">
+        המפתח נשמר <strong>אך ורק ב-<code>localStorage</code> של הדפדפן שלך</strong> — לעולם לא נשלח ל-GitHub ולא ל-Supabase. הוא מאפשר את הכפתורים "🧠 פרק משימה עם AI" ו-"🧠 בנה תזה עם AI".
+      </p>
+      <div class="field">
+        <label for="geminiKeyInput">Gemini API Key (מ-Google AI Studio Free Tier)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+      </div>
+      <div class="row" style="justify-content:space-between; margin-top:14px;">
+        <button class="btn btn-danger-ghost" id="clearAiKeyBtn" type="button">מחק מפתח</button>
+        <div class="row">
+          <button class="btn btn-secondary" id="closeAiModalBtn" type="button">סגור</button>
+          <button class="btn btn-success" id="saveAiKeyBtn" type="button">שמור מקומית ✅</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -422,12 +517,37 @@
   <script>
     const SUPABASE_URL = "https://wglpsjdqpssrghpgdbue.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_TpiKke3WZ6vgmZ48SEB0Og_eB7fIUZc";
+    const GEMINI_KEY_STORAGE = "lifeos_local_gemini_key";
+    const BUDGETS_STORAGE = "lifeos_category_budgets_v1";
+    const CATEGORIES = ["אוכל", "סופר", "תחבורה", "מנויים", "בילויים", "קניות", "חשבונות", "אחר"];
+
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
     let expenses = [];
     let tasks = [];
     let stocks = [];
+    let budgets = loadBudgets();
+
+    let editingExpenseId = null;
+    let editingTaskId = null;
+    let editingStockId = null;
+
+    let catChartInst = null;
+    let trendChartInst = null;
+    let realtimeChannel = null;
+
+    function loadBudgets() {
+      try {
+        const raw = localStorage.getItem(BUDGETS_STORAGE);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { "אוכל": 1500, "סופר": 2500, "תחבורה": 1000, "מנויים": 400, "בילויים": 800, "קניות": 1000, "חשבונות": 1200, "אחר": 500 };
+    }
+
+    function saveBudgets() {
+      localStorage.setItem(BUDGETS_STORAGE, JSON.stringify(budgets));
+    }
 
     function fmtILS(n) {
       return `₪${Number(n || 0).toLocaleString("he-IL", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
@@ -441,7 +561,50 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+      setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function updateAiBtnStatus() {
+      const hasKey = !!localStorage.getItem(GEMINI_KEY_STORAGE);
+      document.getElementById("aiSettingsBtn").textContent = hasKey ? "🤖 Gemini AI: מחובר ✅" : "🤖 הגדר Gemini AI";
+    }
+
+    // Auto-discover active Free-Tier Gemini Flash model (same logic as GitHub Action!)
+    async function callLocalGemini(promptText) {
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+      if (!apiKey) {
+        openAiModal();
+        throw new Error("נא להזין מפתח Gemini API מקומי קודם");
+      }
+
+      const listResp = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+        headers: { "x-goog-api-key": apiKey }
+      });
+      if (!listResp.ok) throw new Error("מפתח Gemini לא תקין או שגיאת רשת");
+      const listData = await listResp.json();
+      const skipWords = ["embedding", "tts", "image", "audio", "omni", "live", "robotics", "computer"];
+      const candidates = (listData.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+        .map(m => m.name)
+        .filter(n => n.toLowerCase().includes("flash") && !skipWords.some(w => n.toLowerCase().includes(w)))
+        .sort((a, b) => {
+          const score = s => (s.includes("preview") ? 10 : 0) + (s.includes("exp") ? 5 : 0) + (s.includes("lite") ? 1 : 0);
+          return score(a) - score(b) || a.localeCompare(b);
+        });
+
+      for (const modelName of candidates.slice(0, 6)) {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("\n").trim();
+          if (text) return text;
+        }
+      }
+      throw new Error("לא נמצא מודל Flash זמין כרגע (בדוק מכסה חינמית)");
     }
 
     window.switchTab = function(name) {
@@ -450,9 +613,7 @@
       if (name === "expenses") setTimeout(renderCharts, 30);
     };
 
-    document.querySelectorAll(".tab-btn").forEach(b => {
-      b.addEventListener("click", () => switchTab(b.dataset.tab));
-    });
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
     async function loadAll() {
       const [expRes, taskRes, stockRes] = await Promise.all([
@@ -460,14 +621,9 @@
         sb.from("tasks").select("*").order("created_at", { ascending: false }),
         sb.from("watchlist").select("*").order("ticker", { ascending: true })
       ]);
-
       if (!expRes.error) expenses = expRes.data || [];
       if (!taskRes.error) tasks = taskRes.data || [];
       if (!stockRes.error) stocks = stockRes.data || [];
-
-      if (taskRes.error || stockRes.error) {
-        showToast("⚠️ הרץ קודם את ה-SQL של שלב 1 ב-Supabase (טבלאות tasks ו-watchlist)");
-      }
 
       populateMonths();
       renderAll();
@@ -486,6 +642,7 @@
 
     function renderAll() {
       renderHome();
+      renderBudgets();
       renderExpenses();
       renderCharts();
       renderTasks();
@@ -505,7 +662,7 @@
 
       const nextEl = document.getElementById("homeNextTask");
       if (!openTasks.length) {
-        nextEl.innerHTML = `<div class="empty">אין משימות פתוחות — אפשר להוסיף משימה בלשונית "שובר משימות"!</div>`;
+        nextEl.innerHTML = `<div class="empty">אין משימות פתוחות — כל הכבוד!</div>`;
       } else {
         const t = openTasks[0];
         nextEl.innerHTML = `
@@ -519,31 +676,84 @@
         `;
       }
 
-      const insightsEl = document.getElementById("homeInsights");
       const byCat = {};
       monthExp.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
       const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+      const overBudget = Object.entries(byCat).filter(([c, sum]) => budgets[c] > 0 && sum > budgets[c]);
       const withTargets = stocks.filter(s => s.target_below || s.target_above).length;
 
       const items = [];
+      if (overBudget.length) {
+        overBudget.forEach(([c, sum]) => {
+          items.push(`<div class="insight-item danger">🚨 <strong>חריגת תקציב ב-${escapeHtml(c)}:</strong> הוצאתם ${fmtILS(sum)} מתוך תקרה של ${fmtILS(budgets[c])}!</div>`);
+        });
+      }
       if (topCat) {
         items.push(`<div class="insight-item">💰 הקטגוריה המובילה החודש: <strong>${escapeHtml(topCat[0])}</strong> (${fmtILS(topCat[1])}).</div>`);
-      } else {
-        items.push(`<div class="insight-item">💰 עוד לא הוזנו הוצאות בחודש ${nowYM}.</div>`);
       }
-      items.push(`<div class="insight-item">📈 יש לך <strong>${stocks.length}</strong> מניות במעקב (${withTargets} עם מחיר יעד מוגדר).</div>`);
-      insightsEl.innerHTML = items.join("");
+      items.push(`<div class="insight-item">📈 יש לך <strong>${stocks.length}</strong> מניות במעקב (${withTargets} עם מחיר יעד פעיל).</div>`);
+      document.getElementById("homeInsights").innerHTML = items.join("");
     }
+
+    function renderBudgets() {
+      const ym = document.getElementById("expMonthFilter").value;
+      const list = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
+      const byCat = {};
+      list.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
+
+      document.getElementById("budgetGrid").innerHTML = CATEGORIES.map(cat => {
+        const spent = byCat[cat] || 0;
+        const limit = Number(budgets[cat] || 0);
+        const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+        const barCls = limit > 0 && spent > limit ? "over" : (pct >= 80 ? "warn" : "");
+        const statusTxt = limit > 0
+          ? (spent > limit ? `<span style="color:var(--danger);font-weight:700;">חריגה של ${fmtILS(spent - limit)}!</span>` : `נשאר ${fmtILS(limit - spent)} (${pct}%)`)
+          : "ללא תקרה";
+
+        return `
+          <div class="budget-card">
+            <div class="budget-head">
+              <strong>${escapeHtml(cat)}</strong>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <span style="font-size:0.78rem;color:var(--muted);">תקרה:</span>
+                <input type="number" class="budget-input" value="${limit}" min="0" step="50" onchange="updateBudget('${escapeHtml(cat)}', this.value)" />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted);">
+              <span>הוצאה: <strong style="color:var(--text);">${fmtILS(spent)}</strong></span>
+              <span>${statusTxt}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill ${barCls}" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.updateBudget = function(cat, val) {
+      budgets[cat] = Math.max(0, parseFloat(val) || 0);
+      saveBudgets();
+      renderBudgets();
+      renderHome();
+      showToast(`תקציב "${cat}" עודכן ✅`);
+    };
 
     function renderExpenses() {
       const ym = document.getElementById("expMonthFilter").value;
-      const list = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
+      const q = (document.getElementById("expSearch").value || "").trim().toLowerCase();
+      let list = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
+      if (q) {
+        list = list.filter(e =>
+          (e.vendor || "").toLowerCase().includes(q) ||
+          (e.category || "").toLowerCase().includes(q) ||
+          (e.spent_by || "").toLowerCase().includes(q)
+        );
+      }
       const total = list.reduce((s, e) => s + Number(e.amount), 0);
       document.getElementById("expMonthTotal").textContent = fmtILS(total);
 
       const el = document.getElementById("expenseList");
       if (!list.length) {
-        el.innerHTML = `<div class="empty">אין הוצאות בחודש שנבחר.</div>`;
+        el.innerHTML = `<div class="empty">אין הוצאות תואמות.</div>`;
         return;
       }
       el.innerHTML = list.map(e => `
@@ -556,8 +766,9 @@
             </div>
             <div style="color:var(--muted); font-size:0.83rem; margin-top:4px;">📅 ${escapeHtml(e.date)}</div>
           </div>
-          <div style="display:flex; align-items:center; gap:10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
             <strong style="color:var(--warning); font-size:1.05rem;">${fmtILS(e.amount)}</strong>
+            <button class="btn btn-secondary btn-sm" onclick="startEditExpense('${e.id}')">✏️</button>
             <button class="btn btn-danger-ghost" onclick="deleteExpense('${e.id}')">🗑️</button>
           </div>
         </div>
@@ -565,12 +776,20 @@
     }
 
     function renderTasks() {
+      const q = (document.getElementById("taskSearch").value || "").trim().toLowerCase();
+      let list = tasks;
+      if (q) {
+        list = list.filter(t =>
+          (t.title || "").toLowerCase().includes(q) ||
+          (t.first_step || "").toLowerCase().includes(q)
+        );
+      }
       const el = document.getElementById("taskList");
-      if (!tasks.length) {
-        el.innerHTML = `<div class="empty">אין עדיין משימות. הוסף משימה למעלה ופרוק אותה לצעדים קטנים!</div>`;
+      if (!list.length) {
+        el.innerHTML = `<div class="empty">אין משימות להצגה.</div>`;
         return;
       }
-      el.innerHTML = tasks.map(t => {
+      el.innerHTML = list.map(t => {
         const steps = Array.isArray(t.substeps) ? t.substeps : [];
         const doneCount = steps.filter(s => s.done).length;
         const pct = steps.length ? Math.round((doneCount / steps.length) * 100) : (t.is_done ? 100 : 0);
@@ -594,7 +813,8 @@
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             </div>
             <div class="row" style="gap:6px;">
-              <button class="btn btn-secondary btn-sm" onclick="toggleTaskDone('${t.id}', ${!t.is_done})">${t.is_done ? "פתח מחדש" : "✅ סיימתי"}</button>
+              <button class="btn btn-secondary btn-sm" onclick="startEditTask('${t.id}')">✏️</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleTaskDone('${t.id}', ${!t.is_done})">${t.is_done ? "פתח" : "✅"}</button>
               <button class="btn btn-danger-ghost" onclick="deleteTask('${t.id}')">🗑️</button>
             </div>
           </div>
@@ -605,7 +825,7 @@
     function renderStocks() {
       const el = document.getElementById("stockList");
       if (!stocks.length) {
-        el.innerHTML = `<div class="empty">אין עדיין מניות במעקב — לחץ על "📥 טען את 8 המניות שלי" למעלה!</div>`;
+        el.innerHTML = `<div class="empty">אין עדיין מניות במעקב — לחץ "📥 טען 8 מניות" למעלה!</div>`;
         return;
       }
       el.innerHTML = stocks.map(s => `
@@ -619,129 +839,19 @@
             ${s.thesis ? `<div style="font-size:0.88rem; margin-top:6px;">💡 <strong>תזה:</strong> ${escapeHtml(s.thesis)}</div>` : ""}
             ${s.risk ? `<div style="font-size:0.85rem; color:var(--muted); margin-top:3px;">⚠️ <strong>סיכון:</strong> ${escapeHtml(s.risk)}</div>` : ""}
           </div>
-          <button class="btn btn-danger-ghost" onclick="deleteStock('${s.id}')">🗑️</button>
+          <div class="row" style="gap:6px;">
+            <button class="btn btn-secondary btn-sm" onclick="startEditStock('${s.id}')">✏️</button>
+            <button class="btn btn-danger-ghost" onclick="deleteStock('${s.id}')">🗑️</button>
+          </div>
         </div>
       `).join("");
     }
-
-    // Actions
-    document.getElementById("addExpenseBtn").addEventListener("click", async () => {
-      const date = document.getElementById("expDate").value || new Date().toISOString().slice(0, 10);
-      const category = document.getElementById("expCategory").value;
-      const vendor = document.getElementById("expVendor").value.trim();
-      const amount = parseFloat(document.getElementById("expAmount").value);
-      const spent_by = document.getElementById("expSpentBy").value;
-      if (!vendor || !amount || amount <= 0) return showToast("נא למלא בית עסק וסכום חיובי");
-      const { error } = await sb.from("expenses").insert([{ user_id: currentUser.id, date, category, vendor, amount, spent_by }]);
-      if (error) return showToast("שגיאה: " + error.message);
-      document.getElementById("expVendor").value = "";
-      document.getElementById("expAmount").value = "";
-      showToast("ההוצאה נשמרה! ✅");
-      loadAll();
-    });
-
-    window.deleteExpense = async function(id) {
-      if (!confirm("למחוק את ההוצאה?")) return;
-      await sb.from("expenses").delete().eq("id", id);
-      loadAll();
-    };
-
-    document.getElementById("addTaskBtn").addEventListener("click", async () => {
-      const title = document.getElementById("taskTitle").value.trim();
-      const first_step = document.getElementById("taskFirstStep").value.trim();
-      const rawSteps = document.getElementById("taskSteps").value.split("\n").map(s => s.trim()).filter(Boolean);
-      if (!title) return showToast("נא להזין שם משימה");
-      const substeps = rawSteps.map(text => ({ text, done: false }));
-      const { error } = await sb.from("tasks").insert([{ user_id: currentUser.id, title, first_step, substeps, is_done: false }]);
-      if (error) return showToast("שגיאה: " + error.message);
-      document.getElementById("taskTitle").value = "";
-      document.getElementById("taskFirstStep").value = "";
-      document.getElementById("taskSteps").value = "";
-      showToast("המשימה נשמרה! ✅");
-      loadAll();
-    });
-
-    window.toggleSubstep = async function(taskId, idx) {
-      const t = tasks.find(x => x.id === taskId);
-      if (!t || !Array.isArray(t.substeps)) return;
-      const updated = t.substeps.map((s, i) => i === idx ? { ...s, done: !s.done } : s);
-      const allDone = updated.length > 0 && updated.every(s => s.done);
-      await sb.from("tasks").update({ substeps: updated, is_done: allDone }).eq("id", taskId);
-      loadAll();
-    };
-
-    window.toggleTaskDone = async function(taskId, nextState) {
-      await sb.from("tasks").update({ is_done: nextState }).eq("id", taskId);
-      loadAll();
-    };
-
-    window.deleteTask = async function(id) {
-      if (!confirm("למחוק את המשימה?")) return;
-      await sb.from("tasks").delete().eq("id", id);
-      loadAll();
-    };
-
-    document.getElementById("addStockBtn").addEventListener("click", async () => {
-      const ticker = document.getElementById("stockTicker").value.trim().toUpperCase();
-      const target_below = parseFloat(document.getElementById("stockBelow").value) || null;
-      const target_above = parseFloat(document.getElementById("stockAbove").value) || null;
-      const thesis = document.getElementById("stockThesis").value.trim();
-      const risk = document.getElementById("stockRisk").value.trim();
-      if (!ticker) return showToast("נא להזין סימול מניה");
-      const { error } = await sb.from("watchlist").insert([{ user_id: currentUser.id, ticker, target_below, target_above, thesis, risk }]);
-      if (error) return showToast("שגיאה: " + error.message);
-      document.getElementById("stockTicker").value = "";
-      document.getElementById("stockBelow").value = "";
-      document.getElementById("stockAbove").value = "";
-      document.getElementById("stockThesis").value = "";
-      document.getElementById("stockRisk").value = "";
-      showToast(`${ticker} נוספה למעקב! 📈`);
-      loadAll();
-    });
-
-    document.getElementById("seedStocksBtn").addEventListener("click", async () => {
-      const existing = new Set(stocks.map(s => s.ticker));
-      const defaults = [
-        { ticker: "NVDA", target_below: 140, target_above: null, thesis: "מובילת תשתיות AI", risk: "האטה בהשקעות ענן" },
-        { ticker: "MU", target_below: null, target_above: 800, thesis: "צמיחה בזיכרון HBM לשרתי AI", risk: "מחזוריות מחירי זיכרון" },
-        { ticker: "GOOG", target_below: null, target_above: null, thesis: "ענן + חיפוש + Gemini", risk: "רגולציה ותחרות בחיפוש" },
-        { ticker: "QQQ", target_below: null, target_above: null, thesis: "חשיפה רחבה למדד נאסד״ק 100", risk: "ריבית גבוהה לאורך זמן" },
-        { ticker: "VST", target_below: null, target_above: null, thesis: "חשמל ואנרגיה לחוות שרתים", risk: "רגולציית חשמל" },
-        { ticker: "FTAI", target_below: null, target_above: null, thesis: "תחזוקת מנועים ותעופה", risk: "האטה בביקוש תעופה" },
-        { ticker: "TTMI", target_below: null, target_above: null, thesis: "מעגלים מודפסים לתעשייה ו-AI", risk: "לחץ מרווחים" },
-        { ticker: "AAOI", target_below: null, target_above: null, thesis: "אופטיקה מהירה למרכזי נתונים", risk: "תלות בלקוחות גדולים" }
-      ].filter(d => !existing.has(d.ticker));
-
-      if (!defaults.length) return showToast("כל 8 המניות כבר ברשימה!");
-      const payload = defaults.map(d => ({ ...d, user_id: currentUser.id }));
-      const { error } = await sb.from("watchlist").insert(payload);
-      if (error) return showToast("שגיאה: " + error.message);
-      showToast(`נטענו ${defaults.length} מניות! 🚀`);
-      loadAll();
-    });
-
-    window.deleteStock = async function(id) {
-      if (!confirm("להסיר את המניה מהמעקב?")) return;
-      await sb.from("watchlist").delete().eq("id", id);
-      loadAll();
-    };
-
-      document.getElementById("expMonthFilter").addEventListener("change", () => {
-        renderExpenses();
-        renderCharts();
-      });
-    document.getElementById("refreshAllBtn").addEventListener("click", () => { loadAll(); showToast("רוענן ✅"); });
-
-    let catChartInst = null;
-    let trendChartInst = null;
-    let realtimeChannel = null;
 
     function renderCharts() {
       if (typeof Chart === "undefined") return;
       const ym = document.getElementById("expMonthFilter").value;
       const list = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
 
-      // 1. Category Donut
       const byCat = {};
       list.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
       const catLabels = Object.keys(byCat);
@@ -760,14 +870,11 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-              legend: { position: "right", labels: { color: "#e2e8f0", font: { size: 12 } } }
-            }
+            plugins: { legend: { position: "right", labels: { color: "#e2e8f0", font: { size: 12 } } } }
           }
         });
       }
 
-      // 2. Last 6 Months Bar Trend
       const now = new Date();
       const months6 = [];
       for (let i = 5; i >= 0; i--) {
@@ -800,6 +907,279 @@
       }
     }
 
+    // --- QUICK EDIT HANDLERS ---
+    window.startEditExpense = function(id) {
+      const e = expenses.find(x => x.id === id);
+      if (!e) return;
+      editingExpenseId = id;
+      document.getElementById("expDate").value = e.date || "";
+      document.getElementById("expCategory").value = e.category || "אחר";
+      document.getElementById("expVendor").value = e.vendor || "";
+      document.getElementById("expAmount").value = e.amount || "";
+      document.getElementById("expSpentBy").value = e.spent_by || "משותף";
+      document.getElementById("expEditBanner").classList.remove("hidden");
+      document.getElementById("addExpenseBtn").textContent = "עדכן הוצאה ✅";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.cancelEditExpense = function() {
+      editingExpenseId = null;
+      document.getElementById("expVendor").value = "";
+      document.getElementById("expAmount").value = "";
+      document.getElementById("expEditBanner").classList.add("hidden");
+      document.getElementById("addExpenseBtn").textContent = "שמור";
+    };
+
+    window.startEditTask = function(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      editingTaskId = id;
+      document.getElementById("taskTitle").value = t.title || "";
+      document.getElementById("taskFirstStep").value = t.first_step || "";
+      document.getElementById("taskSteps").value = (t.substeps || []).map(s => s.text).join("\n");
+      document.getElementById("taskEditBanner").classList.remove("hidden");
+      document.getElementById("addTaskBtn").textContent = "עדכן משימה ✅";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.cancelEditTask = function() {
+      editingTaskId = null;
+      document.getElementById("taskTitle").value = "";
+      document.getElementById("taskFirstStep").value = "";
+      document.getElementById("taskSteps").value = "";
+      document.getElementById("taskEditBanner").classList.add("hidden");
+      document.getElementById("addTaskBtn").textContent = "+ שמור משימה מפורקת";
+    };
+
+    window.startEditStock = function(id) {
+      const s = stocks.find(x => x.id === id);
+      if (!s) return;
+      editingStockId = id;
+      document.getElementById("stockTicker").value = s.ticker || "";
+      document.getElementById("stockBelow").value = s.target_below ?? "";
+      document.getElementById("stockAbove").value = s.target_above ?? "";
+      document.getElementById("stockThesis").value = s.thesis || "";
+      document.getElementById("stockRisk").value = s.risk || "";
+      document.getElementById("stockEditBanner").classList.remove("hidden");
+      document.getElementById("addStockBtn").textContent = "עדכן מניה ויעדים ✅";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.cancelEditStock = function() {
+      editingStockId = null;
+      document.getElementById("stockTicker").value = "";
+      document.getElementById("stockBelow").value = "";
+      document.getElementById("stockAbove").value = "";
+      document.getElementById("stockThesis").value = "";
+      document.getElementById("stockRisk").value = "";
+      document.getElementById("stockEditBanner").classList.add("hidden");
+      document.getElementById("addStockBtn").textContent = "+ שמור מניה במעקב";
+    };
+
+    // --- CRUD ACTIONS ---
+    document.getElementById("addExpenseBtn").addEventListener("click", async () => {
+      const date = document.getElementById("expDate").value || new Date().toISOString().slice(0, 10);
+      const category = document.getElementById("expCategory").value;
+      const vendor = document.getElementById("expVendor").value.trim();
+      const amount = parseFloat(document.getElementById("expAmount").value);
+      const spent_by = document.getElementById("expSpentBy").value;
+      if (!vendor || !amount || amount <= 0) return showToast("נא למלא בית עסק וסכום חיובי");
+
+      if (editingExpenseId) {
+        const { error } = await sb.from("expenses").update({ date, category, vendor, amount, spent_by }).eq("id", editingExpenseId);
+        if (error) return showToast("שגיאה: " + error.message);
+        cancelEditExpense();
+        showToast("ההוצאה עודכנה! ✅");
+      } else {
+        const { error } = await sb.from("expenses").insert([{ user_id: currentUser.id, date, category, vendor, amount, spent_by }]);
+        if (error) return showToast("שגיאה: " + error.message);
+        document.getElementById("expVendor").value = "";
+        document.getElementById("expAmount").value = "";
+        showToast("ההוצאה נשמרה! ✅");
+      }
+      loadAll();
+    });
+
+    window.deleteExpense = async function(id) {
+      if (!confirm("למחוק את ההוצאה?")) return;
+      await sb.from("expenses").delete().eq("id", id);
+      loadAll();
+    };
+
+    document.getElementById("addTaskBtn").addEventListener("click", async () => {
+      const title = document.getElementById("taskTitle").value.trim();
+      const first_step = document.getElementById("taskFirstStep").value.trim();
+      const rawSteps = document.getElementById("taskSteps").value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (!title) return showToast("נא להזין שם משימה");
+
+      if (editingTaskId) {
+        const existing = tasks.find(x => x.id === editingTaskId);
+        const oldDoneMap = Object.fromEntries((existing?.substeps || []).map(s => [s.text, s.done]));
+        const substeps = rawSteps.map(text => ({ text, done: !!oldDoneMap[text] }));
+        const { error } = await sb.from("tasks").update({ title, first_step, substeps }).eq("id", editingTaskId);
+        if (error) return showToast("שגיאה: " + error.message);
+        cancelEditTask();
+        showToast("המשימה עודכנה! ✅");
+      } else {
+        const substeps = rawSteps.map(text => ({ text, done: false }));
+        const { error } = await sb.from("tasks").insert([{ user_id: currentUser.id, title, first_step, substeps, is_done: false }]);
+        if (error) return showToast("שגיאה: " + error.message);
+        document.getElementById("taskTitle").value = "";
+        document.getElementById("taskFirstStep").value = "";
+        document.getElementById("taskSteps").value = "";
+        showToast("המשימה נשמרה! ✅");
+      }
+      loadAll();
+    });
+
+    window.toggleSubstep = async function(taskId, idx) {
+      const t = tasks.find(x => x.id === taskId);
+      if (!t || !Array.isArray(t.substeps)) return;
+      const updated = t.substeps.map((s, i) => i === idx ? { ...s, done: !s.done } : s);
+      const allDone = updated.length > 0 && updated.every(s => s.done);
+      await sb.from("tasks").update({ substeps: updated, is_done: allDone }).eq("id", taskId);
+      loadAll();
+    };
+
+    window.toggleTaskDone = async function(taskId, nextState) {
+      await sb.from("tasks").update({ is_done: nextState }).eq("id", taskId);
+      loadAll();
+    };
+
+    window.deleteTask = async function(id) {
+      if (!confirm("למחוק את המשימה?")) return;
+      await sb.from("tasks").delete().eq("id", id);
+      loadAll();
+    };
+
+    document.getElementById("addStockBtn").addEventListener("click", async () => {
+      const ticker = document.getElementById("stockTicker").value.trim().toUpperCase();
+      const target_below = parseFloat(document.getElementById("stockBelow").value) || null;
+      const target_above = parseFloat(document.getElementById("stockAbove").value) || null;
+      const thesis = document.getElementById("stockThesis").value.trim();
+      const risk = document.getElementById("stockRisk").value.trim();
+      if (!ticker) return showToast("נא להזין סימול מניה");
+
+      if (editingStockId) {
+        const { error } = await sb.from("watchlist").update({ ticker, target_below, target_above, thesis, risk }).eq("id", editingStockId);
+        if (error) return showToast("שגיאה: " + error.message);
+        cancelEditStock();
+        showToast(`${ticker} עודכנה! 📈✅`);
+      } else {
+        const { error } = await sb.from("watchlist").insert([{ user_id: currentUser.id, ticker, target_below, target_above, thesis, risk }]);
+        if (error) return showToast("שגיאה: " + error.message);
+        cancelEditStock();
+        showToast(`${ticker} נוספה למעקב! 📈`);
+      }
+      loadAll();
+    });
+
+    document.getElementById("seedStocksBtn").addEventListener("click", async () => {
+      const existing = new Set(stocks.map(s => s.ticker));
+      const defaults = [
+        { ticker: "NVDA", target_below: 140, target_above: null, thesis: "מובילת תשתיות AI", risk: "האטה בהשקעות ענן" },
+        { ticker: "MU", target_below: null, target_above: 800, thesis: "צמיחה בזיכרון HBM לשרתי AI", risk: "מחזוריות מחירי זיכרון" },
+        { ticker: "GOOG", target_below: null, target_above: null, thesis: "ענן + חיפוש + Gemini", risk: "רגולציה ותחרות בחיפוש" },
+        { ticker: "QQQ", target_below: null, target_above: null, thesis: "חשיפה רחבה למדד נאסד״ק 100", risk: "ריבית גבוהה לאורך זמן" },
+        { ticker: "VST", target_below: null, target_above: null, thesis: "חשמל ואנרגיה לחוות שרתים", risk: "רגולציית חשמל" },
+        { ticker: "FTAI", target_below: null, target_above: null, thesis: "תחזוקת מנועים ותעופה", risk: "האטה בביקוש תעופה" },
+        { ticker: "TTMI", target_below: null, target_above: null, thesis: "מעגלים מודפסים לתעשייה ו-AI", risk: "לחץ מרווחים" },
+        { ticker: "AAOI", target_below: null, target_above: null, thesis: "אופטיקה מהירה למרכזי נתונים", risk: "תלות בלקוחות גדולים" }
+      ].filter(d => !existing.has(d.ticker));
+      if (!defaults.length) return showToast("כל 8 המניות כבר ברשימה!");
+      const { error } = await sb.from("watchlist").insert(defaults.map(d => ({ ...d, user_id: currentUser.id })));
+      if (error) return showToast("שגיאה: " + error.message);
+      showToast(`נטענו ${defaults.length} מניות! 🚀`);
+      loadAll();
+    });
+
+    window.deleteStock = async function(id) {
+      if (!confirm("להסיר את המניה מהמעקב?")) return;
+      await sb.from("watchlist").delete().eq("id", id);
+      loadAll();
+    };
+
+    // --- BUILT-IN GEMINI AI BUTTONS ---
+    document.getElementById("aiBreakTaskBtn").addEventListener("click", async () => {
+      const title = document.getElementById("taskTitle").value.trim();
+      if (!title) return showToast("כתוב קודם את שם המשימה הגדולה");
+      const btn = document.getElementById("aiBreakTaskBtn");
+      btn.disabled = true;
+      btn.textContent = "🧠 מפרק...";
+      try {
+        const prompt =
+          `אתה "שובר משימות" חד ופרקטי בעברית. המשימה: "${title}".\n` +
+          `החזר אך ורק JSON תקני (בלי Markdown ובלי טקסט נוסף) בפורמט:\n` +
+          `{"first_step": "צעד אחד פיזי של 2 דקות ששובר דחיינות", "steps": ["שלב 1 (15 דק)", "שלב 2 (15 דק)", "שלב 3 (15 דק)", "שלב 4 (15 דק)"]}\n` +
+          `התאם את השלבים ספציפית לתחום של המשימה — בלי קלישאות גנריות.`;
+        const raw = await callLocalGemini(prompt);
+        const cleaned = raw.replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(cleaned);
+        if (parsed.first_step) document.getElementById("taskFirstStep").value = parsed.first_step;
+        if (Array.isArray(parsed.steps)) document.getElementById("taskSteps").value = parsed.steps.join("\n");
+        showToast("המשימה פורקה עם Gemini AI! 🧠✅");
+      } catch (e) {
+        showToast("שגיאת AI: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🧠 פרק משימה עם Gemini AI";
+      }
+    });
+
+    document.getElementById("aiStockThesisBtn").addEventListener("click", async () => {
+      const ticker = document.getElementById("stockTicker").value.trim().toUpperCase();
+      if (!ticker) return showToast("כתוב קודם סימול מניה (למשל NVDA)");
+      const btn = document.getElementById("aiStockThesisBtn");
+      btn.disabled = true;
+      btn.textContent = "🧠 מנתח...";
+      try {
+        const prompt =
+          `נתח בקצרה את המניה האמריקאית ${ticker} למשקיע פרטי.\n` +
+          `החזר אך ורק JSON תקני (בלי Markdown) בפורמט:\n` +
+          `{"thesis": "משפט חד אחד בעברית: למה להשקיע/לעקוב (מנוע הצמיחה המרכזי)", "risk": "משפט חד אחד בעברית: הסיכון המרכזי שישבור את התזה"}`;
+        const raw = await callLocalGemini(prompt);
+        const cleaned = raw.replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(cleaned);
+        if (parsed.thesis) document.getElementById("stockThesis").value = parsed.thesis;
+        if (parsed.risk) document.getElementById("stockRisk").value = parsed.risk;
+        showToast(`נוצרה תזה ל-${ticker} עם Gemini AI! 🧠📈`);
+      } catch (e) {
+        showToast("שגיאת AI: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🧠 בנה תזה וסיכון עם AI";
+      }
+    });
+
+    // --- AI KEY MODAL ---
+    function openAiModal() {
+      document.getElementById("geminiKeyInput").value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+      document.getElementById("aiModal").classList.remove("hidden");
+    }
+    document.getElementById("aiSettingsBtn").addEventListener("click", openAiModal);
+    document.getElementById("closeAiModalBtn").addEventListener("click", () => document.getElementById("aiModal").classList.add("hidden"));
+    document.getElementById("saveAiKeyBtn").addEventListener("click", () => {
+      const val = document.getElementById("geminiKeyInput").value.trim();
+      if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      document.getElementById("aiModal").classList.add("hidden");
+      updateAiBtnStatus();
+      showToast("מפתח Gemini נשמר מקומית בדפדפן בלבד ✅");
+    });
+    document.getElementById("clearAiKeyBtn").addEventListener("click", () => {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      document.getElementById("geminiKeyInput").value = "";
+      document.getElementById("aiModal").classList.add("hidden");
+      updateAiBtnStatus();
+      showToast("המפתח נמחק מהדפדפן");
+    });
+
+    // --- FILTERS & REALTIME ---
+    document.getElementById("expMonthFilter").addEventListener("change", () => { renderBudgets(); renderExpenses(); renderCharts(); });
+    document.getElementById("expSearch").addEventListener("input", renderExpenses);
+    document.getElementById("taskSearch").addEventListener("input", renderTasks);
+    document.getElementById("toggleBudgetBtn").addEventListener("click", () => document.getElementById("budgetGrid").classList.toggle("hidden"));
+    document.getElementById("refreshAllBtn").addEventListener("click", () => { loadAll(); showToast("רוענן ✅"); });
+
     function startRealtimeSync() {
       if (realtimeChannel) return;
       const badge = document.getElementById("liveBadge");
@@ -808,9 +1188,7 @@
         .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => { loadAll(); })
         .on("postgres_changes", { event: "*", schema: "public", table: "watchlist" }, () => { loadAll(); })
         .subscribe((status) => {
-          if (badge) {
-            badge.textContent = status === "SUBSCRIBED" ? "🟢 סנכרון חי פעיל" : "🟡 מתחבר...";
-          }
+          if (badge) badge.textContent = status === "SUBSCRIBED" ? "🟢 סנכרון חי פעיל" : "🟡 מתחבר...";
         });
     }
 
@@ -830,6 +1208,7 @@
     });
 
     document.getElementById("expDate").value = new Date().toISOString().slice(0, 10);
+    updateAiBtnStatus();
 
     sb.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
