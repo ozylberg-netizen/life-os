@@ -2,13 +2,20 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Life OS" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1120'/><text x='50' y='67' font-size='58' text-anchor='middle'>🧠</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1120'/><text x='50' y='67' font-size='58' text-anchor='middle'>🧠</text></svg>" />
   <title>Life OS — מערכת הפעלה אישית + AI</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <style>
     :root {
       --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at top right, #172554 0%, #0b1120 45%, #090d16 100%);
       --surface: #162033;
       --surface-2: #1f2d47;
       --border: #2b3b57;
@@ -22,6 +29,25 @@
       --danger: #f87171;
       --warning: #fbbf24;
       --radius: 14px;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-grad: linear-gradient(160deg, #e0f2fe 0%, #f1f5f9 45%, #f8fafc 100%);
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; }
@@ -29,13 +55,14 @@
     body {
       margin: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #172554 0%, #0b1120 45%, #090d16 100%);
+      background: var(--bg-grad);
       color: var(--text);
       min-height: 100vh;
-      padding: 18px 14px 64px;
+      padding: 18px 14px 86px;
+      transition: background 0.2s, color 0.2s;
     }
 
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -51,6 +78,7 @@
     h1 { margin: 0; font-size: 1.55rem; display: flex; align-items: center; gap: 10px; }
     .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
 
+    /* Desktop Top Tabs */
     .nav-tabs {
       display: flex;
       gap: 8px;
@@ -60,6 +88,7 @@
       border: 1px solid var(--border);
       padding: 6px;
       border-radius: 14px;
+      box-shadow: var(--shadow);
     }
 
     .tab-btn {
@@ -79,15 +108,55 @@
       justify-content: center;
       gap: 6px;
     }
-    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
-    .tab-btn.active { background: var(--primary); color: #082f49; }
+    .tab-btn:hover { color: var(--text); background: rgba(148, 163, 184, 0.12); }
+    .tab-btn.active { background: var(--primary); color: #ffffff; }
+
+    /* Mobile Bottom Tab Bar */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 800;
+      justify-content: space-around;
+      gap: 4px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+    }
+    .mobile-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-tab span.ico { font-size: 1.25rem; line-height: 1.1; }
+    .mobile-tab.active { color: var(--primary); background: rgba(56, 189, 248, 0.12); }
+
+    @media (max-width: 720px) {
+      .nav-tabs { display: none; }
+      .mobile-nav { display: flex; }
+      body { padding-bottom: 92px; }
+      h1 { font-size: 1.32rem; }
+    }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px 20px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow);
       margin-bottom: 16px;
     }
 
@@ -102,12 +171,13 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
     @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
     .grid-2 .card { margin-bottom: 0; }
 
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .field { flex: 1; min-width: 130px; margin-bottom: 11px; }
+    .field { flex: 1; min-width: 125px; margin-bottom: 11px; }
 
     label { display: block; font-size: 0.83rem; color: var(--muted); margin-bottom: 5px; }
 
@@ -126,7 +196,7 @@
 
     .btn {
       background: var(--primary);
-      color: #082f49;
+      color: #ffffff;
       border: none;
       border-radius: 10px;
       padding: 9px 15px;
@@ -137,19 +207,21 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
     .btn:hover { background: var(--primary-hover); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-accent { background: var(--accent); color: #1e1b4b; }
-    .btn-accent:hover { background: var(--accent-hover); color: #fff; }
+    .btn-accent { background: var(--accent); color: #ffffff; }
+    .btn-accent:hover { background: var(--accent-hover); }
     .btn-success { background: #10b981; color: #022c22; }
+    .btn-success:hover { background: #059669; color: #fff; }
     .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: #2c3e5e; }
+    .btn-secondary:hover { filter: brightness(1.08); }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
     .btn-danger-ghost {
       background: transparent;
       color: var(--danger);
-      border: 1px solid rgba(248, 113, 113, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.38);
       padding: 5px 9px;
       font-size: 0.82rem;
     }
@@ -161,12 +233,13 @@
       border-radius: var(--radius);
       padding: 15px 18px;
       cursor: pointer;
+      box-shadow: var(--shadow);
       transition: border-color 0.15s, transform 0.15s;
     }
     .kpi:hover { border-color: var(--primary); transform: translateY(-2px); }
-    .kpi-label { color: var(--muted); font-size: 0.84rem; }
-    .kpi-value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; color: var(--primary); }
-    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .kpi-label { color: var(--muted); font-size: 0.83rem; }
+    .kpi-value { font-size: 1.5rem; font-weight: 800; margin-top: 4px; color: var(--primary); }
+    .kpi-sub { font-size: 0.79rem; color: var(--muted); margin-top: 4px; }
 
     .list { display: flex; flex-direction: column; gap: 10px; }
     .item {
@@ -180,26 +253,73 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .item.outlier { border-color: rgba(248, 113, 113, 0.55); }
 
     .badge {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      margin-right: 6px;
+      margin-right: 5px;
     }
     .b-blue { background: rgba(56, 189, 248, 0.15); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.35); }
-    .b-purple { background: rgba(167, 139, 250, 0.15); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
+    .b-purple { background: rgba(167, 139, 250, 0.15); color: var(--accent); border: 1px solid rgba(167, 139, 250, 0.35); }
     .b-green { background: rgba(52, 211, 153, 0.15); color: var(--success); border: 1px solid rgba(52, 211, 153, 0.4); }
     .b-red { background: rgba(248, 113, 113, 0.15); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.4); }
     .b-warn { background: rgba(251, 191, 36, 0.15); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.4); }
+
+    /* Quick Chips */
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .q-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .q-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Focus Timer */
+    .timer-bar {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(167, 139, 250, 0.12));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .timer-clock {
+      font-size: 1.9rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      letter-spacing: 1px;
+    }
+
+    /* Filter Pills */
+    .pill-group { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+    .pill-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 5px 11px; border-radius: 7px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--primary); color: #fff; }
 
     /* Sub-steps */
     .substeps { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .substep-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
     .substep-row input[type="checkbox"] { width: auto; accent-color: var(--success); cursor: pointer; }
     .done-text { text-decoration: line-through; color: var(--muted); }
+    .inline-add { display: flex; gap: 6px; margin-top: 8px; max-width: 380px; }
+    .inline-add input { padding: 5px 9px; font-size: 0.84rem; }
 
     .progress-track { background: var(--surface-2); height: 8px; border-radius: 999px; overflow: hidden; margin-top: 6px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.25s; }
@@ -210,18 +330,35 @@
     .budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
     .budget-card { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; }
     .budget-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-bottom: 6px; gap: 6px; }
-    .budget-input { width: 85px !important; padding: 4px 7px !important; font-size: 0.84rem !important; text-align: left; }
+    .budget-input { width: 82px !important; padding: 4px 7px !important; font-size: 0.84rem !important; text-align: left; }
 
+    /* Insights */
     .insight-item {
       background: var(--bg);
       border-right: 4px solid var(--primary);
       border-radius: 10px;
       padding: 10px 14px;
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       margin-bottom: 8px;
+      line-height: 1.5;
     }
     .insight-item.warn { border-right-color: var(--warning); }
     .insight-item.danger { border-right-color: var(--danger); }
+    .insight-item.good { border-right-color: var(--success); }
+
+    /* Stock External Links */
+    .stock-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .ext-link {
+      font-size: 0.78rem;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 9px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .ext-link:hover { background: rgba(56, 189, 248, 0.22); }
 
     /* Modal */
     .modal-backdrop {
@@ -240,14 +377,16 @@
       border-radius: var(--radius);
       padding: 20px 22px;
       width: 100%;
-      max-width: 480px;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
 
     .editing-banner {
       background: rgba(251, 191, 36, 0.14);
       border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fde68a;
+      color: var(--warning);
       border-radius: 10px;
       padding: 8px 12px;
       margin-bottom: 12px;
@@ -255,6 +394,7 @@
       align-items: center;
       justify-content: space-between;
       font-size: 0.88rem;
+      font-weight: 600;
     }
 
     .auth-box { max-width: 430px; margin: 54px auto; }
@@ -263,7 +403,7 @@
 
     .toast {
       position: fixed;
-      bottom: 22px;
+      bottom: 76px;
       left: 50%;
       transform: translateX(-50%);
       background: #10b981;
@@ -304,26 +444,27 @@
     <div id="appScreen" class="hidden">
       <header>
         <div>
-          <h1>🧠 Life OS — מערכת הפעלה אישית</h1>
+          <h1>🧠 Life OS</h1>
           <div class="subtitle" id="userSubtitle">מחובר בענן (Supabase RLS)</div>
         </div>
-        <div class="row" style="align-items:center;">
+        <div class="row" style="align-items:center; gap:7px;">
           <span class="badge b-green" id="liveBadge" style="padding:5px 10px;">🟢 סנכרון חי</span>
-          <button class="btn btn-secondary btn-sm" id="aiSettingsBtn">🤖 מפתח Gemini AI</button>
-          <button class="btn btn-secondary btn-sm" id="refreshAllBtn">🔄 רענן</button>
+          <button class="btn btn-secondary btn-sm" id="themeToggleBtn" title="מצב בהיר / כהה">☀️</button>
+          <button class="btn btn-secondary btn-sm" id="aiSettingsBtn">🤖 Gemini AI</button>
+          <button class="btn btn-secondary btn-sm" id="refreshAllBtn" title="רענן">🔄</button>
           <button class="btn btn-danger-ghost" id="logoutBtn">התנתק</button>
         </div>
       </header>
 
-      <!-- Tabs -->
-      <nav class="nav-tabs">
+      <!-- Desktop Tabs -->
+      <nav class="nav-tabs" aria-label="ניווט ראשי">
         <button class="tab-btn active" data-tab="home">🏠 מרכז פיקוד</button>
         <button class="tab-btn" data-tab="expenses">💰 הוצאות (משותף)</button>
-        <button class="tab-btn" data-tab="tasks">✅ שובר משימות (פרטי)</button>
-        <button class="tab-btn" data-tab="stocks">📈 מניות ותזה (פרטי)</button>
+        <button class="tab-btn" data-tab="tasks">✅ שובר משימות</button>
+        <button class="tab-btn" data-tab="stocks">📈 מניות ותזה</button>
       </nav>
 
-      <!-- TAB 1: HOME -->
+      <!-- TAB 1: HOME (COMMAND CENTER + AI DAILY COACH) -->
       <section id="tab-home" class="tab-panel">
         <div class="grid-3">
           <div class="kpi" onclick="switchTab('expenses')">
@@ -339,33 +480,84 @@
           <div class="kpi" onclick="switchTab('stocks')">
             <div class="kpi-label">📈 מניות במעקב (פרטי)</div>
             <div class="kpi-value" id="homeStocks" style="color:var(--accent);">0</div>
-            <div class="kpi-sub" id="homeStocksSub">מחירי יעד מסונכרנים לענן</div>
+            <div class="kpi-sub" id="homeStocksSub">מסתנכרן עם בוט המייל היומי</div>
+          </div>
+        </div>
+
+        <!-- Daily AI Coach Card -->
+        <div class="card">
+          <h2>
+            <span>🤖 מאמן היום החכם (AI Daily Coach)</span>
+            <button class="btn btn-accent btn-sm" id="dailyCoachBtn" type="button">🧠 צור תדרוך יומי עם AI</button>
+          </h2>
+          <div id="dailyCoachOutput" class="subtitle" style="line-height:1.6;">
+            לחץ על הכפתור כדי ש-Gemini AI יסקור את המשימות הפתוחות שלך, הוצאות החודש ומחירי היעד (בלי לשלוח מייל או פרטים מזהים) ויבנה לך תוכנית מיקוד ל-4 נקודות להיום!
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <h2>⚡ צעד #1 הבא שלך (מתוך שובר המשימות)</h2>
+            <h2>⚡ צעד #1 הבא שלך (לשבור דחיינות)</h2>
             <div id="homeNextTask" class="empty">אין משימות פתוחות — כל הכבוד!</div>
           </div>
           <div class="card">
-            <h2>🧠 תובנות והתראות תקציב החודש</h2>
+            <h2>📊 תובנות והתראות החודש</h2>
             <div id="homeInsights"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: EXPENSES (SHARED) -->
+      <!-- TAB 2: EXPENSES (SHARED HOUSEHOLD PRO) -->
       <section id="tab-expenses" class="tab-panel hidden">
+        <!-- Monthly KPIs -->
+        <div class="grid-4">
+          <div class="kpi" style="cursor:default;">
+            <div class="kpi-label">סה״כ בחודש הנבחר</div>
+            <div class="kpi-value" id="expStatTotal">₪0</div>
+            <div class="kpi-sub" id="expStatDelta">—</div>
+          </div>
+          <div class="kpi" style="cursor:default;">
+            <div class="kpi-label">תחזית סוף חודש</div>
+            <div class="kpi-value" id="expStatForecast" style="color:var(--accent);">₪0</div>
+            <div class="kpi-sub" id="expStatDaily">קצב יומי: ₪0</div>
+          </div>
+          <div class="kpi" style="cursor:default;">
+            <div class="kpi-label">הקטגוריה המובילה</div>
+            <div class="kpi-value" id="expStatTopCat" style="color:var(--warning); font-size:1.25rem;">—</div>
+            <div class="kpi-sub" id="expStatTopPct">0% מהחודש</div>
+          </div>
+          <div class="kpi" style="cursor:default;">
+            <div class="kpi-label">עסקאות / ממוצע</div>
+            <div class="kpi-value" id="expStatCount" style="color:var(--success);">0</div>
+            <div class="kpi-sub" id="expStatAvg">ממוצע: ₪0</div>
+          </div>
+        </div>
+
+        <!-- Add / Edit Expense -->
         <div class="card">
           <h2>
-            <span id="expFormTitle">➕ הוספת הוצאה משותפת (₪)</span>
-            <select id="expMonthFilter" style="width:auto; padding:6px 10px; font-size:0.85rem;"></select>
+            <span>➕ הוספת הוצאה משותפת (₪)</span>
+            <div class="row" style="gap:6px;">
+              <select id="expMonthFilter" style="width:auto; padding:6px 10px; font-size:0.84rem;"></select>
+              <button class="btn btn-secondary btn-sm" id="openImportBtn" type="button">📥 ייבוא CSV</button>
+              <button class="btn btn-secondary btn-sm" id="exportCsvBtn" type="button">⬇️ ייצוא CSV</button>
+            </div>
           </h2>
+
+          <!-- 1-Tap Quick Add Presets -->
+          <div class="quick-chips">
+            <button type="button" class="q-chip" onclick="quickFillExp('אוכל','קפה',22)">☕ קפה ₪22</button>
+            <button type="button" class="q-chip" onclick="quickFillExp('סופר','סופרמרקט','')">🛒 סופר</button>
+            <button type="button" class="q-chip" onclick="quickFillExp('תחבורה','דלק','')">⛽ דלק</button>
+            <button type="button" class="q-chip" onclick="quickFillExp('אוכל','אוכל בחוץ','')">🍕 אוכל בחוץ</button>
+            <button type="button" class="q-chip" onclick="quickFillExp('קניות','קניות','')">🛍️ קניות</button>
+          </div>
+
           <div id="expEditBanner" class="editing-banner hidden">
             <span>✏️ מצב עריכה — מעדכן הוצאה קיימת</span>
             <button class="btn btn-secondary btn-sm" type="button" onclick="cancelEditExpense()">ביטול עריכה</button>
           </div>
+
           <div class="row" style="align-items:flex-end;">
             <div class="field"><label>תאריך</label><input type="date" id="expDate" /></div>
             <div class="field">
@@ -382,8 +574,8 @@
               </select>
             </div>
             <div class="field"><label>בית עסק</label><input type="text" id="expVendor" placeholder="רמי לוי, קפה..." /></div>
-            <div class="field" style="max-width:130px;"><label>סכום (₪)</label><input type="number" id="expAmount" min="0" step="0.01" placeholder="0.00" /></div>
-            <div class="field" style="max-width:125px;">
+            <div class="field" style="max-width:125px;"><label>סכום (₪)</label><input type="number" id="expAmount" min="0" step="0.01" placeholder="0.00" /></div>
+            <div class="field" style="max-width:120px;">
               <label>מי הוציא?</label>
               <select id="expSpentBy">
                 <option value="משותף">👥 משותף</option>
@@ -391,15 +583,22 @@
                 <option value="אשתי">👤 אשתי</option>
               </select>
             </div>
+            <div class="field"><label>הערה</label><input type="text" id="expNotes" placeholder="אופציונלי..." /></div>
             <div style="margin-bottom:11px;"><button class="btn" id="addExpenseBtn">שמור</button></div>
           </div>
+        </div>
+
+        <!-- Smart Insights Engine -->
+        <div class="card">
+          <h2>🧠 מנוע מסקנות אוטומטי (חריגים, כפילויות וחיסכון)</h2>
+          <div id="expInsightsList"></div>
         </div>
 
         <!-- Monthly Category Budgets -->
         <div class="card">
           <h2>
-            <span>🎯 תקציב חודשי לפי קטגוריה (לחץ לשנות תקרה ב-₪)</span>
-            <button class="btn btn-secondary btn-sm" id="toggleBudgetBtn">הסתר / הצג תקציבים</button>
+            <span>🎯 תקציב חודשי לפי קטגוריה (שנה תקרה ב-₪)</span>
+            <button class="btn btn-secondary btn-sm" id="toggleBudgetBtn">הסתר / הצג</button>
           </h2>
           <div id="budgetGrid" class="budget-grid"></div>
         </div>
@@ -407,30 +606,56 @@
         <!-- Charts -->
         <div class="grid-2">
           <div class="card">
-            <h2>🍩 התפלגות לפי קטגוריות (החודש הנבחר)</h2>
+            <h2>🍩 התפלגות לפי קטגוריות</h2>
             <div style="position:relative; height:240px;"><canvas id="catChart"></canvas></div>
           </div>
           <div class="card">
-            <h2>📊 מגמת הוצאות — 6 חודשים אחרונים</h2>
+            <h2>📊 מגמת 6 חודשים אחרונים</h2>
             <div style="position:relative; height:240px;"><canvas id="trendChart"></canvas></div>
           </div>
         </div>
 
-        <!-- Expense History + Search -->
+        <!-- Expense History + Filters -->
         <div class="card">
           <h2>
             <span>📒 הוצאות החודש (<span id="expMonthTotal">₪0</span>)</span>
-            <input type="text" id="expSearch" placeholder="🔍 חפש בית עסק או קטגוריה..." style="max-width:250px; padding:6px 11px; font-size:0.86rem;" />
+            <div class="row" style="gap:7px;">
+              <select id="expPersonFilter" style="width:auto; padding:6px 10px; font-size:0.84rem;">
+                <option value="ALL">כולם</option>
+                <option value="משותף">👥 משותף</option>
+                <option value="אני">👤 אני</option>
+                <option value="אשתי">👤 אשתי</option>
+              </select>
+              <select id="expCatFilter" style="width:auto; padding:6px 10px; font-size:0.84rem;">
+                <option value="ALL">כל הקטגוריות</option>
+              </select>
+              <input type="text" id="expSearch" placeholder="🔍 חיפוש..." style="width:170px; padding:6px 10px; font-size:0.84rem;" />
+            </div>
           </h2>
           <div class="list" id="expenseList"></div>
         </div>
       </section>
 
-      <!-- TAB 3: TASKS (PRIVATE TASK BREAKER + AI) -->
+      <!-- TAB 3: TASKS (PRIVATE TASK BREAKER + FOCUS TIMER + AI) -->
       <section id="tab-tasks" class="tab-panel hidden">
+        <!-- Focus Pomodoro Timer -->
+        <div class="timer-bar">
+          <div>
+            <div style="font-weight:800; font-size:0.95rem;">⏱️ טיימר פוקוס מובנה <span id="timerLabel" style="color:var(--muted); font-weight:500; font-size:0.85rem;">(מוכן להתחיל)</span></div>
+            <div class="timer-clock" id="timerDisplay">15:00</div>
+          </div>
+          <div class="row" style="gap:7px;">
+            <button class="btn btn-sm" type="button" onclick="startFocusTimer(2, '⚡ צעד 2 דקות!')">⚡ 2 דק׳</button>
+            <button class="btn btn-accent btn-sm" type="button" onclick="startFocusTimer(15, '🎯 ספרינט 15 דקות')">🎯 15 דק׳</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="startFocusTimer(25, '🍅 פומודורו 25 דקות')">🍅 25 דק׳</button>
+            <button class="btn btn-secondary btn-sm" id="timerPauseBtn" type="button" onclick="togglePauseTimer()">⏸️</button>
+            <button class="btn btn-danger-ghost btn-sm" type="button" onclick="resetFocusTimer()">איפוס</button>
+          </div>
+        </div>
+
         <div class="card">
           <h2>
-            <span id="taskFormTitle">➕ פירוק משימה חדשה (פרטי — רק אתה רואה)</span>
+            <span>➕ פירוק משימה חדשה (פרטי — רק אתה רואה)</span>
             <button class="btn btn-accent btn-sm" id="aiBreakTaskBtn" type="button">🧠 פרק משימה עם Gemini AI</button>
           </h2>
           <div id="taskEditBanner" class="editing-banner hidden">
@@ -443,7 +668,7 @@
           </div>
           <div class="field">
             <label>שלבי ביצוע של 15 דקות (כל שלב בשורה נפרדת)</label>
-            <textarea id="taskSteps" rows="4" placeholder="שלב 1: ...&#10;שלב 2: ...&#10;שלב 3: ..."></textarea>
+            <textarea id="taskSteps" rows="3" placeholder="שלב 1: ...&#10;שלב 2: ...&#10;שלב 3: ..."></textarea>
           </div>
           <button class="btn" id="addTaskBtn">+ שמור משימה מפורקת</button>
         </div>
@@ -451,19 +676,26 @@
         <div class="card">
           <h2>
             <span>📋 המשימות שלי</span>
-            <input type="text" id="taskSearch" placeholder="🔍 חפש משימה..." style="max-width:230px; padding:6px 11px; font-size:0.86rem;" />
+            <div class="row" style="align-items:center; gap:8px;">
+              <div class="pill-group">
+                <button class="pill-btn active" data-tfilter="OPEN">פתוחות</button>
+                <button class="pill-btn" data-tfilter="ALL">הכול</button>
+                <button class="pill-btn" data-tfilter="DONE">הושלמו</button>
+              </div>
+              <input type="text" id="taskSearch" placeholder="🔍 חפש משימה..." style="width:170px; padding:6px 10px; font-size:0.84rem;" />
+            </div>
           </h2>
           <div class="list" id="taskList"></div>
         </div>
       </section>
 
-      <!-- TAB 4: STOCKS (PRIVATE WATCHLIST + AI THESIS + SYNCED TO EMAIL BOT) -->
+      <!-- TAB 4: STOCKS (PRIVATE WATCHLIST + DEEP AI RESEARCH + BOT SYNC) -->
       <section id="tab-stocks" class="tab-panel hidden">
         <div class="card">
           <h2>
-            <span id="stockFormTitle">➕ מניה, מחירי יעד ותזה (פרטי — מסתנכרן עם בוט המייל!)</span>
+            <span>➕ מניה, מחירי יעד ותזה <span class="badge b-green">🔗 מסונכרן למייל של 23:03</span></span>
             <div class="row" style="gap:6px;">
-              <button class="btn btn-accent btn-sm" id="aiStockThesisBtn" type="button">🧠 בנה תזה וסיכון עם AI</button>
+              <button class="btn btn-accent btn-sm" id="aiStockThesisBtn" type="button">🧠 בנה תזה עם AI</button>
               <button class="btn btn-secondary btn-sm" id="seedStocksBtn" type="button">📥 טען 8 מניות</button>
             </div>
           </h2>
@@ -484,19 +716,30 @@
         </div>
 
         <div class="card">
-          <h2>📊 רשימת המעקב והתזות שלי (לחץ ✏️ לעדכון מחיר יעד בקליק)</h2>
+          <h2>
+            <span>📊 רשימת המעקב והתזות שלי</span>
+            <input type="text" id="stockSearch" placeholder="🔍 חפש מניה או תזה..." style="max-width:210px; padding:6px 10px; font-size:0.84rem;" />
+          </h2>
           <div class="list" id="stockList"></div>
         </div>
       </section>
     </div>
   </div>
 
-  <!-- Local Gemini API Key Modal (NEVER saved to GitHub or Supabase!) -->
+  <!-- Mobile Fixed Bottom Navigation -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mobile-tab active" data-tab="home"><span class="ico">🏠</span>בית</button>
+    <button class="mobile-tab" data-tab="expenses"><span class="ico">💰</span>הוצאות</button>
+    <button class="mobile-tab" data-tab="tasks"><span class="ico">✅</span>משימות</button>
+    <button class="mobile-tab" data-tab="stocks"><span class="ico">📈</span>מניות</button>
+  </nav>
+
+  <!-- Modal 1: Local Gemini API Key -->
   <div id="aiModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h2 style="margin-top:0;">🤖 הגדרת מפתח Gemini AI (מקומי בדפדפן בלבד)</h2>
       <p class="subtitle" style="line-height:1.55; margin-bottom:14px;">
-        המפתח נשמר <strong>אך ורק ב-<code>localStorage</code> של הדפדפן שלך</strong> — לעולם לא נשלח ל-GitHub ולא ל-Supabase. הוא מאפשר את הכפתורים "🧠 פרק משימה עם AI" ו-"🧠 בנה תזה עם AI".
+        המפתח נשמר <strong>אך ורק ב-<code>localStorage</code> של הדפדפן שלך</strong> — לעולם לא נשלח ל-GitHub ולא ל-Supabase. הוא מפעיל את מאמן היום, פירוק המשימות וניתוח המניות.
       </p>
       <div class="field">
         <label for="geminiKeyInput">Gemini API Key (מ-Google AI Studio Free Tier)</label>
@@ -512,6 +755,34 @@
     </div>
   </div>
 
+  <!-- Modal 2: Batch CSV Paste Import -->
+  <div id="importModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="margin-top:0;">📥 ייבוא מהיר בהדבקת CSV</h2>
+      <p class="subtitle" style="line-height:1.5; margin-bottom:12px;">
+        הדבק שורות בפורמט: <code>YYYY-MM-DD,קטגוריה,בית עסק,סכום</code> (כל שורה = הוצאה אחת). מצוין להדבקה ישירה מ-Gemini או מאקסל!
+      </p>
+      <div class="field">
+        <textarea id="csvImportInput" rows="6" placeholder="2026-12-10,סופר,רמי לוי,340&#10;2026-12-11,אוכל,קפה,24"></textarea>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn btn-secondary" id="closeImportModalBtn" type="button">ביטול</button>
+        <button class="btn btn-success" id="runImportBtn" type="button">ייבא לענן ✅</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Deep AI Stock Analysis Card -->
+  <div id="stockAiModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="margin-top:0;" id="stockAiModalTitle">🧠 ניתוח מניה מעמיק</h2>
+      <div id="stockAiModalBody" style="line-height:1.65; font-size:0.94rem; white-space:pre-line;"></div>
+      <div class="row" style="justify-content:flex-end; margin-top:16px;">
+        <button class="btn btn-secondary" id="closeStockAiModalBtn" type="button">סגור</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">נשמר! ✅</div>
 
   <script>
@@ -519,6 +790,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_TpiKke3WZ6vgmZ48SEB0Og_eB7fIUZc";
     const GEMINI_KEY_STORAGE = "lifeos_local_gemini_key";
     const BUDGETS_STORAGE = "lifeos_category_budgets_v1";
+    const THEME_STORAGE = "lifeos_theme_v1";
     const CATEGORIES = ["אוכל", "סופר", "תחבורה", "מנויים", "בילויים", "קניות", "חשבונות", "אחר"];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -528,6 +800,7 @@
     let tasks = [];
     let stocks = [];
     let budgets = loadBudgets();
+    let taskFilter = "OPEN";
 
     let editingExpenseId = null;
     let editingTaskId = null;
@@ -536,6 +809,11 @@
     let catChartInst = null;
     let trendChartInst = null;
     let realtimeChannel = null;
+
+    // Focus Timer state
+    let timerSecondsLeft = 15 * 60;
+    let timerInterval = null;
+    let timerPaused = false;
 
     function loadBudgets() {
       try {
@@ -549,6 +827,14 @@
       localStorage.setItem(BUDGETS_STORAGE, JSON.stringify(budgets));
     }
 
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_STORAGE, theme);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = theme === "light" ? "🌙" : "☀️";
+      if (currentUser) renderCharts();
+    }
+
     function fmtILS(n) {
       return `₪${Number(n || 0).toLocaleString("he-IL", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
     }
@@ -557,19 +843,94 @@
       return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
+    function getPrevMonthKey(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      const d = new Date(y, m - 2, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2400);
+      setTimeout(() => t.classList.remove("show"), 2500);
     }
 
     function updateAiBtnStatus() {
       const hasKey = !!localStorage.getItem(GEMINI_KEY_STORAGE);
-      document.getElementById("aiSettingsBtn").textContent = hasKey ? "🤖 Gemini AI: מחובר ✅" : "🤖 הגדר Gemini AI";
+      document.getElementById("aiSettingsBtn").textContent = hasKey ? "🤖 AI ✅" : "🤖 הגדר AI";
     }
 
-    // Auto-discover active Free-Tier Gemini Flash model (same logic as GitHub Action!)
+    // Play a gentle Web Audio chime when Focus Timer ends (zero external audio files!)
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.42);
+        });
+      } catch (e) {}
+    }
+
+    function renderTimer() {
+      const m = Math.floor(timerSecondsLeft / 60);
+      const s = timerSecondsLeft % 60;
+      document.getElementById("timerDisplay").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    window.startFocusTimer = function(minutes, labelText) {
+      if (timerInterval) clearInterval(timerInterval);
+      timerSecondsLeft = minutes * 60;
+      timerPaused = false;
+      document.getElementById("timerLabel").textContent = `(${labelText})`;
+      document.getElementById("timerPauseBtn").textContent = "⏸️";
+      renderTimer();
+      timerInterval = setInterval(() => {
+        if (timerPaused) return;
+        timerSecondsLeft--;
+        renderTimer();
+        if (timerSecondsLeft <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          playChime();
+          document.getElementById("timerLabel").textContent = "(🎉 הזמן הסתיים! כל הכבוד!)";
+          showToast("⏱️ ספרינט הפוקוס הסתיים! 🎉");
+        }
+      }, 1000);
+    };
+
+    window.togglePauseTimer = function() {
+      if (!timerInterval) return;
+      timerPaused = !timerPaused;
+      document.getElementById("timerPauseBtn").textContent = timerPaused ? "▶️" : "⏸️";
+    };
+
+    window.resetFocusTimer = function() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      timerPaused = false;
+      timerSecondsLeft = 15 * 60;
+      document.getElementById("timerLabel").textContent = "(מוכן להתחיל)";
+      document.getElementById("timerPauseBtn").textContent = "⏸️";
+      renderTimer();
+    };
+
+    window.launchTwoMinStep = function(taskTitle) {
+      switchTab("tasks");
+      startFocusTimer(2, `⚡ ${taskTitle}`);
+      showToast("⏱️ טיימר 2 דקות התחיל — צא לדרך!");
+    };
+
+    // Auto-discover active Free-Tier Gemini Flash model
     async function callLocalGemini(promptText) {
       const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
       if (!apiKey) {
@@ -609,15 +970,30 @@
 
     window.switchTab = function(name) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".mobile-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== `tab-${name}`));
       if (name === "expenses") setTimeout(renderCharts, 30);
     };
 
-    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".tab-btn, .mobile-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // Keyboard shortcuts: Alt+1..4
+    document.addEventListener("keydown", e => {
+      if (!e.altKey || !currentUser) return;
+      const map = { "1": "home", "2": "expenses", "3": "tasks", "4": "stocks" };
+      if (map[e.key]) { e.preventDefault(); switchTab(map[e.key]); }
+    });
+
+    window.quickFillExp = function(cat, vendor, amt) {
+      document.getElementById("expCategory").value = cat;
+      document.getElementById("expVendor").value = vendor;
+      if (amt !== "") document.getElementById("expAmount").value = amt;
+      document.getElementById(amt === "" ? "expAmount" : "expVendor").focus();
+    };
 
     async function loadAll() {
       const [expRes, taskRes, stockRes] = await Promise.all([
-        sb.from("expenses").select("*").order("date", { ascending: false }),
+        sb.from("expenses").select("*").order("date", { ascending: false }).order("created_at", { ascending: false }),
         sb.from("tasks").select("*").order("created_at", { ascending: false }),
         sb.from("watchlist").select("*").order("ticker", { ascending: true })
       ]);
@@ -640,10 +1016,89 @@
       sel.value = (prev && (prev === "ALL" || sorted.includes(prev))) ? prev : nowYM;
     }
 
+    function analyzeExpenses(ym) {
+      const monthExp = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
+      const total = monthExp.reduce((s, e) => s + Number(e.amount), 0);
+      const count = monthExp.length;
+
+      const byCat = {};
+      monthExp.forEach(e => {
+        if (!byCat[e.category]) byCat[e.category] = { sum: 0, count: 0 };
+        byCat[e.category].sum += Number(e.amount);
+        byCat[e.category].count += 1;
+      });
+      const catArr = Object.entries(byCat)
+        .map(([name, v]) => ({ name, sum: v.sum, count: v.count, avg: v.sum / v.count, pct: total ? (v.sum / total) * 100 : 0 }))
+        .sort((a, b) => b.sum - a.sum);
+
+      const dupCounter = {};
+      monthExp.forEach(e => {
+        const k = `${e.date}|${(e.vendor || "").trim().toLowerCase()}`;
+        dupCounter[k] = (dupCounter[k] || 0) + 1;
+      });
+
+      const outliers = [];
+      const duplicates = [];
+      monthExp.forEach(e => {
+        const k = `${e.date}|${(e.vendor || "").trim().toLowerCase()}`;
+        if (dupCounter[k] > 1) duplicates.push(e);
+        const ci = byCat[e.category];
+        if (ci && ci.count >= 2 && Number(e.amount) > 1.4 * (ci.sum / ci.count)) outliers.push(e);
+      });
+
+      let prevTotal = 0;
+      let forecast = total;
+      let dailyRate = 0;
+      if (ym !== "ALL") {
+        const prevYM = getPrevMonthKey(ym);
+        prevTotal = expenses.filter(e => (e.date || "").startsWith(prevYM)).reduce((s, e) => s + Number(e.amount), 0);
+        const [y, m] = ym.split("-").map(Number);
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const now = new Date();
+        const isCurrent = ym === now.toISOString().slice(0, 7);
+        const daysPassed = isCurrent ? Math.max(1, now.getDate()) : daysInMonth;
+        dailyRate = total / daysPassed;
+        forecast = dailyRate * daysInMonth;
+      }
+
+      const insights = [];
+      if (!monthExp.length) {
+        insights.push({ cls: "", text: "הוסף 2–3 הוצאות כדי שמנוע המסקנות יתחיל לזהות דפוסים, חריגים ותחזית חודשית." });
+      } else {
+        Object.entries(byCat).forEach(([cat, v]) => {
+          if (budgets[cat] > 0 && v.sum > budgets[cat]) {
+            insights.push({ cls: "danger", text: `🚨 <strong>חריגת תקציב ב-${escapeHtml(cat)}:</strong> ${fmtILS(v.sum)} מתוך תקרה של ${fmtILS(budgets[cat])}!` });
+          }
+        });
+        if (catArr.length) {
+          const top = catArr[0];
+          insights.push({ cls: top.pct >= 45 ? "warn" : "", text: `💰 <strong>מוקד ההוצאה הראשי:</strong> ${escapeHtml(top.name)} (${top.pct.toFixed(1)}% · ${fmtILS(top.sum)} ב-${top.count} עסקאות).` });
+        }
+        if (ym !== "ALL" && prevTotal > 0) {
+          const diffPct = ((total - prevTotal) / prevTotal) * 100;
+          if (diffPct > 15) insights.push({ cls: "danger", text: `📈 <strong>עלייה חדה:</strong> הוצאתם ${diffPct.toFixed(1)}% יותר מהחודש הקודם (${fmtILS(total)} מול ${fmtILS(prevTotal)}).` });
+          else if (diffPct < -10) insights.push({ cls: "good", text: `📉 <strong>חיסכון יפה!</strong> הוצאתם ${Math.abs(diffPct).toFixed(1)}% פחות מהחודש הקודם — חיסכון של ${fmtILS(prevTotal - total)}.` });
+        }
+        if (outliers.length) {
+          const biggest = [...outliers].sort((a, b) => Number(b.amount) - Number(a.amount))[0];
+          insights.push({ cls: "danger", text: `🚨 <strong>זוהו ${outliers.length} הוצאות חריגות</strong> (>40% מממוצע הקטגוריה) — הבולטת: ${escapeHtml(biggest.vendor)} (${fmtILS(biggest.amount)}).` });
+        }
+        if (duplicates.length) {
+          insights.push({ cls: "warn", text: `⚠️ <strong>חשד לכפילות:</strong> ${duplicates.length} שורות עם אותו תאריך ואותו בית עסק — בדוק שלא הוזן פעמיים.` });
+        }
+        const smallOnes = monthExp.filter(e => Number(e.amount) <= 60);
+        const smallSum = smallOnes.reduce((s, e) => s + Number(e.amount), 0);
+        if (smallOnes.length >= 4 && smallSum >= 150) {
+          insights.push({ cls: "warn", text: `☕ <strong>אפקט ה״כסף הקטן״:</strong> ${smallOnes.length} הוצאות קטנות (עד ₪60) הצטברו יחד ל-<strong>${fmtILS(smallSum)}</strong>.` });
+        }
+      }
+
+      return { monthExp, total, count, byCat, catArr, dupCounter, prevTotal, forecast, dailyRate, insights };
+    }
+
     function renderAll() {
       renderHome();
-      renderBudgets();
-      renderExpenses();
+      renderExpensesSection();
       renderCharts();
       renderTasks();
       renderStocks();
@@ -651,65 +1106,73 @@
 
     function renderHome() {
       const nowYM = new Date().toISOString().slice(0, 7);
-      const monthExp = expenses.filter(e => (e.date || "").startsWith(nowYM));
-      const monthSum = monthExp.reduce((s, e) => s + Number(e.amount), 0);
+      const a = analyzeExpenses(nowYM);
       const openTasks = tasks.filter(t => !t.is_done);
 
-      document.getElementById("homeSpend").textContent = fmtILS(monthSum);
-      document.getElementById("homeSpendSub").textContent = `${monthExp.length} עסקאות ב-${nowYM}`;
+      document.getElementById("homeSpend").textContent = fmtILS(a.total);
+      document.getElementById("homeSpendSub").textContent = `${a.count} עסקאות · תחזית: ${fmtILS(a.forecast)}`;
       document.getElementById("homeTasks").textContent = openTasks.length;
       document.getElementById("homeStocks").textContent = stocks.length;
 
       const nextEl = document.getElementById("homeNextTask");
       if (!openTasks.length) {
-        nextEl.innerHTML = `<div class="empty">אין משימות פתוחות — כל הכבוד!</div>`;
+        nextEl.innerHTML = `<div class="empty">אין משימות פתוחות — אפשר להוסיף משימה בלשונית "שובר משימות"!</div>`;
       } else {
         const t = openTasks[0];
         nextEl.innerHTML = `
           <div class="item">
-            <div>
+            <div style="flex:1;">
               <div style="font-weight:700;">${escapeHtml(t.title)}</div>
               <div style="color:var(--warning); font-size:0.9rem; margin-top:6px;">⚡ צעד 2 דקות: ${escapeHtml(t.first_step || "התחל בשלב הראשון")}</div>
             </div>
-            <button class="btn btn-sm" onclick="switchTab('tasks')">פתח משימה</button>
+            <button class="btn btn-sm" onclick="launchTwoMinStep('${escapeHtml(t.title).replace(/'/g, "\\'")}')">⏱️ התחל 2 דק׳</button>
           </div>
         `;
       }
 
-      const byCat = {};
-      monthExp.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
-      const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
-      const overBudget = Object.entries(byCat).filter(([c, sum]) => budgets[c] > 0 && sum > budgets[c]);
       const withTargets = stocks.filter(s => s.target_below || s.target_above).length;
-
-      const items = [];
-      if (overBudget.length) {
-        overBudget.forEach(([c, sum]) => {
-          items.push(`<div class="insight-item danger">🚨 <strong>חריגת תקציב ב-${escapeHtml(c)}:</strong> הוצאתם ${fmtILS(sum)} מתוך תקרה של ${fmtILS(budgets[c])}!</div>`);
-        });
-      }
-      if (topCat) {
-        items.push(`<div class="insight-item">💰 הקטגוריה המובילה החודש: <strong>${escapeHtml(topCat[0])}</strong> (${fmtILS(topCat[1])}).</div>`);
-      }
-      items.push(`<div class="insight-item">📈 יש לך <strong>${stocks.length}</strong> מניות במעקב (${withTargets} עם מחיר יעד פעיל).</div>`);
-      document.getElementById("homeInsights").innerHTML = items.join("");
+      const topInsights = a.insights.slice(0, 3).map(i => `<div class="insight-item ${i.cls}">${i.text}</div>`).join("");
+      document.getElementById("homeInsights").innerHTML =
+        topInsights + `<div class="insight-item">📈 <strong>${stocks.length}</strong> מניות במעקב (${withTargets} עם מחיר יעד מסונכרן למייל).</div>`;
     }
 
-    function renderBudgets() {
+    function renderExpensesSection() {
       const ym = document.getElementById("expMonthFilter").value;
-      const list = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
-      const byCat = {};
-      list.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
+      const a = analyzeExpenses(ym);
 
+      // KPIs
+      document.getElementById("expStatTotal").textContent = fmtILS(a.total);
+      if (ym !== "ALL" && a.prevTotal > 0) {
+        const dp = ((a.total - a.prevTotal) / a.prevTotal) * 100;
+        document.getElementById("expStatDelta").textContent = `${dp >= 0 ? "📈 +" : "📉 "}${dp.toFixed(1)}% מול חודש קודם`;
+      } else {
+        document.getElementById("expStatDelta").textContent = ym === "ALL" ? "כל התקופות" : "אין נתוני חודש קודם";
+      }
+      document.getElementById("expStatForecast").textContent = fmtILS(a.forecast);
+      document.getElementById("expStatDaily").textContent = `קצב יומי: ${fmtILS(a.dailyRate)}`;
+      document.getElementById("expStatCount").textContent = a.count;
+      document.getElementById("expStatAvg").textContent = `ממוצע: ${fmtILS(a.count ? a.total / a.count : 0)}`;
+      if (a.catArr.length) {
+        document.getElementById("expStatTopCat").textContent = a.catArr[0].name;
+        document.getElementById("expStatTopPct").textContent = `${a.catArr[0].pct.toFixed(1)}% (${fmtILS(a.catArr[0].sum)})`;
+      } else {
+        document.getElementById("expStatTopCat").textContent = "—";
+        document.getElementById("expStatTopPct").textContent = "0% מהחודש";
+      }
+
+      // Insights
+      document.getElementById("expInsightsList").innerHTML = a.insights
+        .map(i => `<div class="insight-item ${i.cls}">${i.text}</div>`).join("");
+
+      // Budgets
       document.getElementById("budgetGrid").innerHTML = CATEGORIES.map(cat => {
-        const spent = byCat[cat] || 0;
+        const spent = a.byCat[cat]?.sum || 0;
         const limit = Number(budgets[cat] || 0);
         const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
         const barCls = limit > 0 && spent > limit ? "over" : (pct >= 80 ? "warn" : "");
         const statusTxt = limit > 0
-          ? (spent > limit ? `<span style="color:var(--danger);font-weight:700;">חריגה של ${fmtILS(spent - limit)}!</span>` : `נשאר ${fmtILS(limit - spent)} (${pct}%)`)
+          ? (spent > limit ? `<span style="color:var(--danger);font-weight:700;">חריגה ${fmtILS(spent - limit)}!</span>` : `נשאר ${fmtILS(limit - spent)} (${pct}%)`)
           : "ללא תקרה";
-
         return `
           <div class="budget-card">
             <div class="budget-head">
@@ -727,66 +1190,75 @@
           </div>
         `;
       }).join("");
+
+      // Populate category filter
+      const catSel = document.getElementById("expCatFilter");
+      const prevCat = catSel.value;
+      const catsInMonth = Array.from(new Set(a.monthExp.map(e => e.category))).sort();
+      catSel.innerHTML = `<option value="ALL">כל הקטגוריות</option>` + catsInMonth.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (prevCat === "ALL" || catsInMonth.includes(prevCat)) catSel.value = prevCat;
+
+      // Filter list
+      const activePerson = document.getElementById("expPersonFilter").value;
+      const activeCat = catSel.value;
+      const q = (document.getElementById("expSearch").value || "").trim().toLowerCase();
+
+      const visible = a.monthExp
+        .filter(e => activePerson === "ALL" || (e.spent_by || "משותף") === activePerson)
+        .filter(e => activeCat === "ALL" || e.category === activeCat)
+        .filter(e => !q || (e.vendor || "").toLowerCase().includes(q) || (e.category || "").toLowerCase().includes(q) || (e.notes || "").toLowerCase().includes(q));
+
+      const visSum = visible.reduce((s, e) => s + Number(e.amount), 0);
+      document.getElementById("expMonthTotal").textContent = fmtILS(visSum);
+
+      const el = document.getElementById("expenseList");
+      if (!visible.length) {
+        el.innerHTML = `<div class="empty">אין הוצאות תואמות לחתך שנבחר.</div>`;
+        return;
+      }
+      el.innerHTML = visible.map(e => {
+        const k = `${e.date}|${(e.vendor || "").trim().toLowerCase()}`;
+        const isDup = a.dupCounter[k] > 1;
+        const ci = a.byCat[e.category];
+        const isOutlier = ci && ci.count >= 2 && Number(e.amount) > 1.4 * (ci.sum / ci.count);
+        return `
+          <div class="item ${isOutlier ? "outlier" : ""}">
+            <div>
+              <div style="font-weight:700;">
+                ${escapeHtml(e.vendor)}
+                <span class="badge b-blue">${escapeHtml(e.category)}</span>
+                <span class="badge b-purple">👤 ${escapeHtml(e.spent_by || "משותף")}</span>
+                ${isOutlier ? '<span class="badge b-red">🚨 חריג</span>' : ""}
+                ${isDup ? '<span class="badge b-warn">⚠️ כפילות?</span>' : ""}
+              </div>
+              <div style="color:var(--muted); font-size:0.83rem; margin-top:4px;">📅 ${escapeHtml(e.date)}${e.notes ? " · 📝 " + escapeHtml(e.notes) : ""}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px;">
+              <strong style="color:var(--warning); font-size:1.05rem;">${fmtILS(e.amount)}</strong>
+              <button class="btn btn-secondary btn-sm" onclick="startEditExpense('${e.id}')">✏️</button>
+              <button class="btn btn-danger-ghost" onclick="deleteExpense('${e.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     window.updateBudget = function(cat, val) {
       budgets[cat] = Math.max(0, parseFloat(val) || 0);
       saveBudgets();
-      renderBudgets();
+      renderExpensesSection();
       renderHome();
       showToast(`תקציב "${cat}" עודכן ✅`);
     };
 
-    function renderExpenses() {
-      const ym = document.getElementById("expMonthFilter").value;
-      const q = (document.getElementById("expSearch").value || "").trim().toLowerCase();
-      let list = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
-      if (q) {
-        list = list.filter(e =>
-          (e.vendor || "").toLowerCase().includes(q) ||
-          (e.category || "").toLowerCase().includes(q) ||
-          (e.spent_by || "").toLowerCase().includes(q)
-        );
-      }
-      const total = list.reduce((s, e) => s + Number(e.amount), 0);
-      document.getElementById("expMonthTotal").textContent = fmtILS(total);
-
-      const el = document.getElementById("expenseList");
-      if (!list.length) {
-        el.innerHTML = `<div class="empty">אין הוצאות תואמות.</div>`;
-        return;
-      }
-      el.innerHTML = list.map(e => `
-        <div class="item">
-          <div>
-            <div style="font-weight:700;">
-              ${escapeHtml(e.vendor)}
-              <span class="badge b-blue">${escapeHtml(e.category)}</span>
-              <span class="badge b-purple">👤 ${escapeHtml(e.spent_by || "משותף")}</span>
-            </div>
-            <div style="color:var(--muted); font-size:0.83rem; margin-top:4px;">📅 ${escapeHtml(e.date)}</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <strong style="color:var(--warning); font-size:1.05rem;">${fmtILS(e.amount)}</strong>
-            <button class="btn btn-secondary btn-sm" onclick="startEditExpense('${e.id}')">✏️</button>
-            <button class="btn btn-danger-ghost" onclick="deleteExpense('${e.id}')">🗑️</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
     function renderTasks() {
       const q = (document.getElementById("taskSearch").value || "").trim().toLowerCase();
-      let list = tasks;
-      if (q) {
-        list = list.filter(t =>
-          (t.title || "").toLowerCase().includes(q) ||
-          (t.first_step || "").toLowerCase().includes(q)
-        );
-      }
+      let list = tasks.filter(t => taskFilter === "ALL" ? true : (taskFilter === "OPEN" ? !t.is_done : t.is_done));
+      if (q) list = list.filter(t => (t.title || "").toLowerCase().includes(q) || (t.first_step || "").toLowerCase().includes(q));
+
       const el = document.getElementById("taskList");
       if (!list.length) {
-        el.innerHTML = `<div class="empty">אין משימות להצגה.</div>`;
+        el.innerHTML = `<div class="empty">אין משימות להצגה בסינון הזה.</div>`;
         return;
       }
       el.innerHTML = list.map(t => {
@@ -803,16 +1275,21 @@
 
         return `
           <div class="item" style="border-color:${t.is_done ? "rgba(52,211,153,0.45)" : "var(--border)"};">
-            <div style="flex:1; min-width:240px;">
+            <div style="flex:1; min-width:250px;">
               <div style="font-weight:700; font-size:1rem;" class="${t.is_done ? "done-text" : ""}">
                 ${escapeHtml(t.title)}
                 ${t.is_done ? '<span class="badge b-green">✅ הושלם</span>' : `<span class="badge b-blue">${pct}%</span>`}
               </div>
               ${t.first_step ? `<div style="color:var(--warning); font-size:0.86rem; margin-top:4px;">⚡ צעד 2 דקות: ${escapeHtml(t.first_step)}</div>` : ""}
               ${steps.length ? `<div class="substeps">${stepsHtml}</div>` : ""}
+              <div class="inline-add">
+                <input type="text" id="new-sub-${t.id}" placeholder="+ הוסף תת-שלב מהיר..." onkeydown="if(event.key==='Enter') addInlineSubstep('${t.id}')" />
+                <button class="btn btn-secondary btn-sm" type="button" onclick="addInlineSubstep('${t.id}')">+</button>
+              </div>
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             </div>
             <div class="row" style="gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="startFocusTimer(15, '${escapeHtml(t.title).replace(/'/g, "\\'")}')">⏱️</button>
               <button class="btn btn-secondary btn-sm" onclick="startEditTask('${t.id}')">✏️</button>
               <button class="btn btn-secondary btn-sm" onclick="toggleTaskDone('${t.id}', ${!t.is_done})">${t.is_done ? "פתח" : "✅"}</button>
               <button class="btn btn-danger-ghost" onclick="deleteTask('${t.id}')">🗑️</button>
@@ -823,32 +1300,50 @@
     }
 
     function renderStocks() {
+      const q = (document.getElementById("stockSearch").value || "").trim().toLowerCase();
+      const list = q
+        ? stocks.filter(s => (s.ticker || "").toLowerCase().includes(q) || (s.thesis || "").toLowerCase().includes(q) || (s.risk || "").toLowerCase().includes(q))
+        : stocks;
+
       const el = document.getElementById("stockList");
-      if (!stocks.length) {
-        el.innerHTML = `<div class="empty">אין עדיין מניות במעקב — לחץ "📥 טען 8 מניות" למעלה!</div>`;
+      if (!list.length) {
+        el.innerHTML = `<div class="empty">אין מניות להצגה — לחץ "📥 טען 8 מניות" למעלה!</div>`;
         return;
       }
-      el.innerHTML = stocks.map(s => `
-        <div class="item">
-          <div style="flex:1; min-width:240px;">
-            <div style="font-weight:800; font-size:1.05rem;">
-              ${escapeHtml(s.ticker)}
-              ${s.target_below ? `<span class="badge b-green">קנייה &lt; $${Number(s.target_below).toFixed(0)}</span>` : ""}
-              ${s.target_above ? `<span class="badge b-warn">יעד &gt; $${Number(s.target_above).toFixed(0)}</span>` : ""}
+      el.innerHTML = list.map(s => {
+        const sym = encodeURIComponent(s.ticker);
+        return `
+          <div class="item">
+            <div style="flex:1; min-width:250px;">
+              <div style="font-weight:800; font-size:1.08rem;">
+                ${escapeHtml(s.ticker)}
+                ${s.target_below ? `<span class="badge b-green">קנייה &lt; $${Number(s.target_below).toFixed(0)}</span>` : ""}
+                ${s.target_above ? `<span class="badge b-warn">יעד &gt; $${Number(s.target_above).toFixed(0)}</span>` : ""}
+              </div>
+              ${s.thesis ? `<div style="font-size:0.89rem; margin-top:6px;">💡 <strong>תזה:</strong> ${escapeHtml(s.thesis)}</div>` : ""}
+              ${s.risk ? `<div style="font-size:0.85rem; color:var(--muted); margin-top:3px;">⚠️ <strong>סיכון:</strong> ${escapeHtml(s.risk)}</div>` : ""}
+              <div class="stock-links">
+                <a class="ext-link" href="https://www.tradingview.com/symbols/${sym}/" target="_blank" rel="noopener">📈 TradingView</a>
+                <a class="ext-link" href="https://finance.yahoo.com/quote/${sym}" target="_blank" rel="noopener">📊 Yahoo Finance</a>
+                <a class="ext-link" href="https://www.google.com/finance/search?q=${sym}" target="_blank" rel="noopener">🔎 Google Finance</a>
+              </div>
             </div>
-            ${s.thesis ? `<div style="font-size:0.88rem; margin-top:6px;">💡 <strong>תזה:</strong> ${escapeHtml(s.thesis)}</div>` : ""}
-            ${s.risk ? `<div style="font-size:0.85rem; color:var(--muted); margin-top:3px;">⚠️ <strong>סיכון:</strong> ${escapeHtml(s.risk)}</div>` : ""}
+            <div class="row" style="gap:6px;">
+              <button class="btn btn-accent btn-sm" onclick="deepAnalyzeStock('${escapeHtml(s.ticker)}')">🧠 ניתוח עומק</button>
+              <button class="btn btn-secondary btn-sm" onclick="startEditStock('${s.id}')">✏️</button>
+              <button class="btn btn-danger-ghost" onclick="deleteStock('${s.id}')">🗑️</button>
+            </div>
           </div>
-          <div class="row" style="gap:6px;">
-            <button class="btn btn-secondary btn-sm" onclick="startEditStock('${s.id}')">✏️</button>
-            <button class="btn btn-danger-ghost" onclick="deleteStock('${s.id}')">🗑️</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderCharts() {
       if (typeof Chart === "undefined") return;
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const labelColor = isLight ? "#334155" : "#e2e8f0";
+      const gridColor = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.12)";
+
       const ym = document.getElementById("expMonthFilter").value;
       const list = ym === "ALL" ? expenses : expenses.filter(e => (e.date || "").startsWith(ym));
 
@@ -870,7 +1365,7 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: "right", labels: { color: "#e2e8f0", font: { size: 12 } } } }
+            plugins: { legend: { position: "right", labels: { color: labelColor, font: { size: 12 } } } }
           }
         });
       }
@@ -899,8 +1394,8 @@
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
-              y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } }
+              x: { ticks: { color: labelColor }, grid: { display: false } },
+              y: { ticks: { color: labelColor }, grid: { color: gridColor } }
             }
           }
         });
@@ -917,6 +1412,7 @@
       document.getElementById("expVendor").value = e.vendor || "";
       document.getElementById("expAmount").value = e.amount || "";
       document.getElementById("expSpentBy").value = e.spent_by || "משותף";
+      document.getElementById("expNotes").value = e.notes || "";
       document.getElementById("expEditBanner").classList.remove("hidden");
       document.getElementById("addExpenseBtn").textContent = "עדכן הוצאה ✅";
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -926,6 +1422,7 @@
       editingExpenseId = null;
       document.getElementById("expVendor").value = "";
       document.getElementById("expAmount").value = "";
+      document.getElementById("expNotes").value = "";
       document.getElementById("expEditBanner").classList.add("hidden");
       document.getElementById("addExpenseBtn").textContent = "שמור";
     };
@@ -976,26 +1473,28 @@
       document.getElementById("addStockBtn").textContent = "+ שמור מניה במעקב";
     };
 
-    // --- CRUD ACTIONS ---
+    // --- CRUD ---
     document.getElementById("addExpenseBtn").addEventListener("click", async () => {
       const date = document.getElementById("expDate").value || new Date().toISOString().slice(0, 10);
       const category = document.getElementById("expCategory").value;
       const vendor = document.getElementById("expVendor").value.trim();
       const amount = parseFloat(document.getElementById("expAmount").value);
       const spent_by = document.getElementById("expSpentBy").value;
+      const notes = document.getElementById("expNotes").value.trim();
       if (!vendor || !amount || amount <= 0) return showToast("נא למלא בית עסק וסכום חיובי");
 
       if (editingExpenseId) {
-        const { error } = await sb.from("expenses").update({ date, category, vendor, amount, spent_by }).eq("id", editingExpenseId);
+        const { error } = await sb.from("expenses").update({ date, category, vendor, amount, spent_by, notes }).eq("id", editingExpenseId);
         if (error) return showToast("שגיאה: " + error.message);
         cancelEditExpense();
         showToast("ההוצאה עודכנה! ✅");
       } else {
-        const { error } = await sb.from("expenses").insert([{ user_id: currentUser.id, date, category, vendor, amount, spent_by }]);
+        const { error } = await sb.from("expenses").insert([{ user_id: currentUser.id, date, category, vendor, amount, spent_by, notes }]);
         if (error) return showToast("שגיאה: " + error.message);
         document.getElementById("expVendor").value = "";
         document.getElementById("expAmount").value = "";
-        showToast("ההוצאה נשמרה! ✅");
+        document.getElementById("expNotes").value = "";
+        showToast("ההוצאה נשמרה בענן! ☁️✅");
       }
       loadAll();
     });
@@ -1032,6 +1531,17 @@
       loadAll();
     });
 
+    window.addInlineSubstep = async function(taskId) {
+      const inp = document.getElementById(`new-sub-${taskId}`);
+      const text = (inp?.value || "").trim();
+      if (!text) return;
+      const t = tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const updated = [...(Array.isArray(t.substeps) ? t.substeps : []), { text, done: false }];
+      await sb.from("tasks").update({ substeps: updated, is_done: false }).eq("id", taskId);
+      loadAll();
+    };
+
     window.toggleSubstep = async function(taskId, idx) {
       const t = tasks.find(x => x.id === taskId);
       if (!t || !Array.isArray(t.substeps)) return;
@@ -1064,7 +1574,7 @@
         const { error } = await sb.from("watchlist").update({ ticker, target_below, target_above, thesis, risk }).eq("id", editingStockId);
         if (error) return showToast("שגיאה: " + error.message);
         cancelEditStock();
-        showToast(`${ticker} עודכנה! 📈✅`);
+        showToast(`${ticker} עודכנה ותסתנכרן למייל! 📈✅`);
       } else {
         const { error } = await sb.from("watchlist").insert([{ user_id: currentUser.id, ticker, target_below, target_above, thesis, risk }]);
         if (error) return showToast("שגיאה: " + error.message);
@@ -1099,7 +1609,83 @@
       loadAll();
     };
 
-    // --- BUILT-IN GEMINI AI BUTTONS ---
+    // --- CSV EXPORT & BATCH IMPORT ---
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const header = "Date,Category,Vendor,Amount,SpentBy,Notes";
+      const rows = expenses.map(e =>
+        [e.date, e.category, `"${(e.vendor || "").replace(/"/g, '""')}"`, e.amount, e.spent_by || "משותף", `"${(e.notes || "").replace(/"/g, '""')}"`].join(",")
+      );
+      const blob = new Blob(["\uFEFF" + [header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `life_os_expenses_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    });
+
+    document.getElementById("openImportBtn").addEventListener("click", () => document.getElementById("importModal").classList.remove("hidden"));
+    document.getElementById("closeImportModalBtn").addEventListener("click", () => document.getElementById("importModal").classList.add("hidden"));
+    document.getElementById("runImportBtn").addEventListener("click", async () => {
+      const raw = document.getElementById("csvImportInput").value.trim();
+      if (!raw) return showToast("נא להדביק לפחות שורה אחת");
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const payload = [];
+      const today = new Date().toISOString().slice(0, 10);
+
+      for (const line of lines) {
+        if (line.toLowerCase().startsWith("date,")) continue;
+        const parts = line.split(",").map(p => p.trim().replace(/^"|"$/g, ""));
+        if (parts.length < 4) continue;
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(parts[0]) ? parts[0] : today;
+        const category = CATEGORIES.includes(parts[1]) ? parts[1] : "אחר";
+        const vendor = parts[2].slice(0, 120);
+        const amount = parseFloat(parts[3].replace(/[₪$,\s]/g, ""));
+        if (!vendor || !amount || amount <= 0) continue;
+        payload.push({ user_id: currentUser.id, date, category, vendor, amount, spent_by: "משותף", notes: "יובא מ-CSV" });
+      }
+
+      if (!payload.length) return showToast("לא נמצאו שורות תקינות (פורמט: YYYY-MM-DD,קטגוריה,עסק,סכום)");
+      const { error } = await sb.from("expenses").insert(payload);
+      if (error) return showToast("שגיאה בייבוא: " + error.message);
+      document.getElementById("csvImportInput").value = "";
+      document.getElementById("importModal").classList.add("hidden");
+      showToast(`יובאו ${payload.length} הוצאות לענן! 📥✅`);
+      loadAll();
+    });
+
+    // --- BUILT-IN GEMINI AI FEATURES ---
+    document.getElementById("dailyCoachBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("dailyCoachBtn");
+      const out = document.getElementById("dailyCoachOutput");
+      btn.disabled = true;
+      btn.textContent = "🧠 חושב...";
+      try {
+        const nowYM = new Date().toISOString().slice(0, 7);
+        const a = analyzeExpenses(nowYM);
+        const catSummary = a.catArr.map(c => `${c.name}: ₪${Math.round(c.sum)}`).join(", ") || "אין הוצאות עדיין";
+        const openTaskTitles = tasks.filter(t => !t.is_done).slice(0, 5).map(t => t.title).join(" | ") || "אין משימות פתוחות";
+        const activeTargets = stocks.filter(s => s.target_below || s.target_above).map(s => `${s.ticker} (קנייה<${s.target_below || '-'}, יעד>${s.target_above || '-'})`).join(", ") || "אין יעדים";
+
+        const prompt =
+          `אתה מאמן אישי פרקטי וחד בעברית (בלי קלישאות). הנה תמונת המצב האנונימית של היום (${nowYM}):\n` +
+          `- הוצאות החודש לפי קטגוריות: ${catSummary} (סה״כ ₪${Math.round(a.total)}, תחזית סוף חודש ₪${Math.round(a.forecast)})\n` +
+          `- משימות פתוחות: ${openTaskTitles}\n` +
+          `- מניות עם מחירי יעד: ${activeTargets}\n\n` +
+          `תן תדרוך יומי של בדיוק 4 נקודות קצרות ופרקטיות בעברית (בלי כוכביות Markdown):\n` +
+          `1. המשימה הכי חשובה להתחיל בה היום (וצעד של 2 דקות)\n` +
+          `2. תובנה פיננסית אחת מההוצאות החודש\n` +
+          `3. נקודת מעקב אחת למניות\n` +
+          `4. כלל מיקוד אחד קצר להיום.`;
+
+        const text = await callLocalGemini(prompt);
+        out.innerHTML = text.split("\n").filter(l => l.trim()).map(l => `<div class="insight-item">${escapeHtml(l)}</div>`).join("");
+      } catch (e) {
+        showToast("שגיאת AI: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🧠 צור תדרוך יומי עם AI";
+      }
+    });
+
     document.getElementById("aiBreakTaskBtn").addEventListener("click", async () => {
       const title = document.getElementById("taskTitle").value.trim();
       if (!title) return showToast("כתוב קודם את שם המשימה הגדולה");
@@ -1113,8 +1699,7 @@
           `{"first_step": "צעד אחד פיזי של 2 דקות ששובר דחיינות", "steps": ["שלב 1 (15 דק)", "שלב 2 (15 דק)", "שלב 3 (15 דק)", "שלב 4 (15 דק)"]}\n` +
           `התאם את השלבים ספציפית לתחום של המשימה — בלי קלישאות גנריות.`;
         const raw = await callLocalGemini(prompt);
-        const cleaned = raw.replace(/```json|```/g, "").trim();
-        const parsed = JSON.parse(cleaned);
+        const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
         if (parsed.first_step) document.getElementById("taskFirstStep").value = parsed.first_step;
         if (Array.isArray(parsed.steps)) document.getElementById("taskSteps").value = parsed.steps.join("\n");
         showToast("המשימה פורקה עם Gemini AI! 🧠✅");
@@ -1136,10 +1721,9 @@
         const prompt =
           `נתח בקצרה את המניה האמריקאית ${ticker} למשקיע פרטי.\n` +
           `החזר אך ורק JSON תקני (בלי Markdown) בפורמט:\n` +
-          `{"thesis": "משפט חד אחד בעברית: למה להשקיע/לעקוב (מנוע הצמיחה המרכזי)", "risk": "משפט חד אחד בעברית: הסיכון המרכזי שישבור את התזה"}`;
+          `{"thesis": "משפט חד אחד בעברית: למה להשקיע/לעקוב", "risk": "משפט חד אחד בעברית: הסיכון המרכזי שישבור את התזה"}`;
         const raw = await callLocalGemini(prompt);
-        const cleaned = raw.replace(/```json|```/g, "").trim();
-        const parsed = JSON.parse(cleaned);
+        const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
         if (parsed.thesis) document.getElementById("stockThesis").value = parsed.thesis;
         if (parsed.risk) document.getElementById("stockRisk").value = parsed.risk;
         showToast(`נוצרה תזה ל-${ticker} עם Gemini AI! 🧠📈`);
@@ -1147,9 +1731,36 @@
         showToast("שגיאת AI: " + e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "🧠 בנה תזה וסיכון עם AI";
+        btn.textContent = "🧠 בנה תזה עם AI";
       }
     });
+
+    window.deepAnalyzeStock = async function(ticker) {
+      const modal = document.getElementById("stockAiModal");
+      const titleEl = document.getElementById("stockAiModalTitle");
+      const bodyEl = document.getElementById("stockAiModalBody");
+      titleEl.textContent = `🧠 ניתוח משקיע מעמיק — ${ticker}`;
+      bodyEl.textContent = "מנתח עם Gemini AI... (5–10 שניות)";
+      modal.classList.remove("hidden");
+      try {
+        const s = stocks.find(x => x.ticker === ticker);
+        const prompt =
+          `אתה אנליסט מניות חד ופרקטי. כתוב כרטיס ניתוח תמציתי בעברית למניה ${ticker}` +
+          (s?.thesis ? ` (התזה של המשקיע: "${s.thesis}")` : "") +
+          `.\nמבנה חובה (בלי כוכביות Markdown, קצר וברור):\n` +
+          `1. יתרון תחרותי (Moat) ומנוע צמיחה (2 שורות)\n` +
+          `2. תרחיש דובי / סיכונים מרכזיים (2 שורות)\n` +
+          `3. קטליזטורים חשובים למעקב\n` +
+          `4. 3 שאלות חכמות לבדוק בדוח הרבעוני הבא.\n` +
+          `אל תמציא מחירים או מספרים מדויקים אם אינך בטוח.`;
+        const text = await callLocalGemini(prompt);
+        bodyEl.textContent = text;
+      } catch (e) {
+        bodyEl.textContent = "שגיאה: " + e.message;
+      }
+    };
+
+    document.getElementById("closeStockAiModalBtn").addEventListener("click", () => document.getElementById("stockAiModal").classList.add("hidden"));
 
     // --- AI KEY MODAL ---
     function openAiModal() {
@@ -1173,10 +1784,26 @@
       showToast("המפתח נמחק מהדפדפן");
     });
 
-    // --- FILTERS & REALTIME ---
-    document.getElementById("expMonthFilter").addEventListener("change", () => { renderBudgets(); renderExpenses(); renderCharts(); });
-    document.getElementById("expSearch").addEventListener("input", renderExpenses);
+    // --- EVENTS & REALTIME ---
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "light" ? "dark" : "light");
+    });
+
+    document.querySelectorAll(".pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        taskFilter = btn.dataset.tfilter;
+        document.querySelectorAll(".pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderTasks();
+      });
+    });
+
+    document.getElementById("expMonthFilter").addEventListener("change", () => { renderExpensesSection(); renderCharts(); });
+    document.getElementById("expPersonFilter").addEventListener("change", renderExpensesSection);
+    document.getElementById("expCatFilter").addEventListener("change", renderExpensesSection);
+    document.getElementById("expSearch").addEventListener("input", renderExpensesSection);
     document.getElementById("taskSearch").addEventListener("input", renderTasks);
+    document.getElementById("stockSearch").addEventListener("input", renderStocks);
     document.getElementById("toggleBudgetBtn").addEventListener("click", () => document.getElementById("budgetGrid").classList.toggle("hidden"));
     document.getElementById("refreshAllBtn").addEventListener("click", () => { loadAll(); showToast("רוענן ✅"); });
 
@@ -1188,7 +1815,7 @@
         .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => { loadAll(); })
         .on("postgres_changes", { event: "*", schema: "public", table: "watchlist" }, () => { loadAll(); })
         .subscribe((status) => {
-          if (badge) badge.textContent = status === "SUBSCRIBED" ? "🟢 סנכרון חי פעיל" : "🟡 מתחבר...";
+          if (badge) badge.textContent = status === "SUBSCRIBED" ? "🟢 סנכרון חי" : "🟡 מתחבר...";
         });
     }
 
@@ -1202,24 +1829,32 @@
       else msg.textContent = "";
     });
 
+    document.getElementById("authPassword").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("loginBtn").click();
+    });
+
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
       await sb.auth.signOut();
     });
 
     document.getElementById("expDate").value = new Date().toISOString().slice(0, 10);
+    applyTheme(localStorage.getItem(THEME_STORAGE) || "dark");
     updateAiBtnStatus();
+    renderTimer();
 
     sb.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
       if (currentUser) {
         document.getElementById("authScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
+        document.getElementById("mobileNav").classList.remove("hidden");
         document.getElementById("userSubtitle").textContent = `מחובר כ-${currentUser.email} · הוצאות משותפות · משימות ומניות פרטיות`;
         loadAll();
         startRealtimeSync();
       } else {
         document.getElementById("appScreen").classList.add("hidden");
+        document.getElementById("mobileNav").classList.add("hidden");
         document.getElementById("authScreen").classList.remove("hidden");
       }
     });
